@@ -1,0 +1,3881 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LootPay — биржа аккаунтов мобильных игр с гарантом</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     ГЛОБАЛЬНЫЙ СБРОС + БЕЗ СИНЕЙ ПОДСВЕТКИ НА ТЕЛЕФОНЕ
+     ============================================================ */
+  *, *::before, *::after {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    box-sizing: border-box;
+  }
+  *, *::before, *::after {
+    transition: background-color .25s ease, border-color .25s ease, color .25s ease,
+                transform .25s ease, box-shadow .25s ease, opacity .25s ease;
+  }
+  :focus-visible {
+    outline: 2px solid #F59E0B;
+    outline-offset: 2px;
+  }
+
+  :root {
+    --bg: #14161B;
+    --panel: #1E2128;
+    --panel-2: #252932;
+    --panel-3: #2A2E38;
+    --border: rgba(255,255,255,0.08);
+    --border-hi: rgba(255,255,255,0.15);
+    --text: #F3F4F6;
+    --text-muted: #8B92A0;
+    --accent: #F59E0B;
+    --accent-2: #FBBF24;
+    --success: #10B981;
+    --danger: #EF4444;
+    --info: #3B82F6;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+    padding-bottom: 40px;
+    margin: 0;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(700px 500px at 8% -8%, rgba(245,158,11,0.10), transparent 62%),
+      radial-gradient(600px 460px at 102% 2%, rgba(239,68,68,0.08), transparent 62%);
+  }
+
+  /* ============================================================
+     HEADER
+     ============================================================ */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(20,22,27,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    background: linear-gradient(135deg, var(--accent), #EF4444);
+    box-shadow: 0 8px 20px -10px rgba(245,158,11,0.7);
+    flex: 0 0 34px;
+  }
+
+  .logo-accent {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .sell-btn {
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sell-btn:hover {
+    background: var(--panel-2);
+    transform: translateY(-2px);
+    border-color: rgba(245,158,11,0.4);
+  }
+  .sell-btn:active { transform: scale(0.96); }
+
+  .auth-btn {
+    padding: 9px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .auth-btn:hover {
+    background: var(--panel-2);
+    transform: translateY(-2px);
+  }
+  .auth-btn:active { transform: scale(0.96); }
+
+  .auth-btn.auth-user {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+    border-color: transparent;
+    color: #fff;
+  }
+  .auth-btn.auth-admin {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent;
+    color: #14161B;
+  }
+
+  /* ============================================================
+     MAIN / HERO
+     ============================================================ */
+  .main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 20px 16px 20px;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 12px 0 16px;
+  }
+
+  .hero h1 {
+    font-size: clamp(24px, 6vw, 38px);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), #EF4444);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero p {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* ============================================================
+     ПРОМО-БАННЕР
+     ============================================================ */
+  .promo-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 16px;
+    margin-bottom: 16px;
+    background: linear-gradient(120deg, rgba(245,158,11,0.16), rgba(239,68,68,0.10) 55%, rgba(245,158,11,0.14));
+    border: 1px solid rgba(245,158,11,0.35);
+    box-shadow: 0 14px 34px -22px rgba(245,158,11,0.75);
+    position: relative;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 700;
+    color: #FDE68A;
+    line-height: 1.35;
+  }
+  .promo-banner::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -60%;
+    width: 45%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.10), transparent);
+    transform: skewX(-20deg);
+    animation: promoShine 4.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes promoShine {
+    0% { left: -60%; }
+    55% { left: 130%; }
+    100% { left: 130%; }
+  }
+  .promo-fire {
+    font-size: 20px;
+    flex: 0 0 auto;
+    filter: drop-shadow(0 0 8px rgba(245,158,11,0.6));
+  }
+  .promo-banner b { color: #FCD34D; font-weight: 800; }
+
+  /* ============================================================
+     GAME TABS
+     ============================================================ */
+  .game-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .game-tabs::-webkit-scrollbar { display: none; }
+
+  .game-tab {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .game-tab:hover {
+    background: var(--panel-2);
+    color: var(--text);
+    transform: translateY(-1px);
+  }
+  .game-tab:active { transform: scale(0.96); }
+  .game-tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #14161B;
+    border-color: transparent;
+    box-shadow: 0 10px 22px -12px rgba(245,158,11,0.6);
+  }
+  .game-tab-icon { font-size: 15px; }
+  .game-tab-count {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .game-tab.active .game-tab-count {
+    background: rgba(20,22,27,0.25);
+    color: #14161B;
+  }
+
+  /* ============================================================
+     CONTROLS
+     ============================================================ */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+  }
+
+  .sort-select {
+    width: 100%;
+    padding: 13px 40px 13px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B92A0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+  }
+  .sort-select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+  }
+
+  @media (min-width: 640px) {
+    .controls { flex-direction: row; }
+    .search-input { flex: 1; }
+    .sort-select { width: 240px; }
+  }
+
+  /* ============================================================
+     PRODUCTS GRID
+     ============================================================ */
+  .products-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 600px) {
+    .products-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (min-width: 920px) {
+    .products-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  .product-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .product-card:hover {
+    border-color: rgba(245,158,11,0.35);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -20px rgba(0,0,0,0.9);
+  }
+  .product-card.sold { opacity: 0.5; }
+
+  .product-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .product-game {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .seller-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+  .seller-link:hover {
+    background: var(--panel-3);
+    border-color: rgba(245,158,11,0.4);
+  }
+  .seller-link:active { transform: scale(0.96); }
+
+  .product-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .product-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  .product-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .product-price {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .load-more-wrap {
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  /* ============================================================
+     BUTTONS
+     ============================================================ */
+  .btn {
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: none;
+    font: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #14161B;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -12px rgba(245,158,11,0.6);
+  }
+
+  .btn-success {
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: #fff;
+  }
+  .btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -12px rgba(16,185,129,0.6);
+  }
+
+  .btn-danger {
+    background: var(--panel-2);
+    color: #FCA5A5;
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+  .btn-danger:hover {
+    background: rgba(239,68,68,0.15);
+  }
+
+  .btn-quick {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    width: 100%;
+    margin-top: 8px;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 12px 16px;
+    font-size: 13px;
+  }
+  .btn-quick:hover {
+    background: var(--panel-3);
+    border-color: var(--border-hi);
+  }
+
+  .btn-buy {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #14161B;
+    padding: 10px 16px;
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .btn-buy:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -12px rgba(245,158,11,0.6);
+  }
+
+  .btn-sold {
+    background: var(--panel-2);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    padding: 10px 16px;
+    font-size: 12.5px;
+    font-weight: 800;
+    border: 1px solid var(--border);
+  }
+
+  .btn-sm {
+    padding: 9px 12px;
+    font-size: 12px;
+    border-radius: 10px;
+    width: 100%;
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  /* ============================================================
+     MODALS
+     ============================================================ */
+  .modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px 16px;
+    overflow-y: auto;
+  }
+  .modal.active { display: flex; }
+
+  .modal-content {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+    margin: auto;
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.9);
+    animation: modalPop 0.28s ease;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: translateY(16px) scale(0.97); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .modal-wide { max-width: 900px; }
+  .modal-narrow { max-width: 380px; }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .modal-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .deal-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+
+  .modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 800;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+    line-height: 1;
+  }
+  .modal-close:hover {
+    background: rgba(239,68,68,0.2);
+    color: #FCA5A5;
+    border-color: rgba(239,68,68,0.3);
+  }
+
+  /* ============================================================
+     FORM
+     ============================================================ */
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .form-input, input[type="text"], input[type="password"], input[type="number"], textarea, select {
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .form-input::placeholder { color: var(--text-muted); }
+  .form-input:focus, input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+  }
+  textarea.form-input {
+    resize: vertical;
+    min-height: 70px;
+    font-family: inherit;
+  }
+  .login-form { display: flex; flex-direction: column; gap: 10px; }
+  .login-form .form-group { margin-bottom: 0; }
+  .login-error {
+    margin-top: 12px;
+    color: #FCA5A5;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    min-height: 18px;
+  }
+  .form-saved {
+    margin-top: 10px;
+    color: #6EE7B7;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .form-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* ============================================================
+     ORDERS / LOTS LIST
+     ============================================================ */
+  .section-subtitle {
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+  .order-card {
+    padding: 14px;
+    border-radius: 14px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .order-card:hover {
+    background: var(--panel-3);
+    border-color: var(--border-hi);
+    transform: translateY(-1px);
+  }
+  .order-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .order-id {
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .order-status {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .status-pending_payment { background: rgba(245,158,11,0.18); color: #FCD34D; }
+  .status-paid { background: rgba(59,130,246,0.18); color: #93C5FD; }
+  .status-paid_hold { background: rgba(168,85,247,0.20); color: #D8B4FE; }
+  .status-confirmed { background: rgba(16,185,129,0.18); color: #6EE7B7; }
+  .status-completed { background: rgba(16,185,129,0.18); color: #6EE7B7; }
+  .status-cancelled { background: rgba(239,68,68,0.18); color: #FCA5A5; }
+  .order-lot {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+  .order-price {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .order-game {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .order-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  /* ============================================================
+     TABS
+     ============================================================ */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .tab:hover {
+    background: var(--panel-3);
+    color: var(--text);
+  }
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #14161B;
+    border-color: transparent;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ============================================================
+     ADMIN PRODUCTS
+     ============================================================ */
+  .admin-product-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .admin-product-info { flex: 1; min-width: 0; }
+  .admin-product-name {
+    font-weight: 700;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .admin-product-price {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 800;
+    margin-top: 3px;
+  }
+  .admin-product-seller {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .admin-product-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .icon-btn {
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .icon-btn:hover { background: var(--panel-3); }
+  .icon-btn.danger:hover {
+    background: rgba(239,68,68,0.2);
+    color: #FCA5A5;
+  }
+
+  /* ============================================================
+     DEAL MODAL
+     ============================================================ */
+  .hold-banner {
+    display: none;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.45;
+    color: #FDE68A;
+    background: linear-gradient(120deg, rgba(245,158,11,0.20), rgba(239,68,68,0.12));
+    border: 1px solid rgba(245,158,11,0.45);
+    box-shadow: 0 14px 30px -22px rgba(245,158,11,0.9);
+    animation: holdPulse 2.2s ease-in-out infinite;
+  }
+  .hold-banner.buyer {
+    color: #D8B4FE;
+    background: linear-gradient(120deg, rgba(168,85,247,0.20), rgba(59,130,246,0.12));
+    border-color: rgba(168,85,247,0.45);
+    box-shadow: 0 14px 30px -22px rgba(168,85,247,0.9);
+  }
+  @keyframes holdPulse {
+    0%, 100% { box-shadow: 0 14px 30px -22px rgba(245,158,11,0.9); }
+    50% { box-shadow: 0 14px 42px -18px rgba(245,158,11,1); }
+  }
+
+  .deal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  @media (min-width: 800px) {
+    .deal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+  }
+  .deal-info { display: flex; flex-direction: column; gap: 12px; }
+  .deal-lot-block {
+    padding: 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .deal-lot-block h3 {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+    margin: 0 0 6px;
+  }
+  .deal-lot-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+  .deal-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .deal-meta span { color: var(--text-muted); font-weight: 700; }
+  .deal-meta b { font-weight: 800; color: var(--text); }
+  .deal-meta b.status-pending_payment { color: #FCD34D; background: none; padding: 0; }
+  .deal-meta b.status-paid { color: #93C5FD; background: none; padding: 0; }
+  .deal-meta b.status-paid_hold { color: #D8B4FE; background: none; padding: 0; }
+  .deal-meta b.status-confirmed { color: #6EE7B7; background: none; padding: 0; }
+  .deal-meta b.status-completed { color: #6EE7B7; background: none; padding: 0; }
+  .deal-meta b.status-cancelled { color: #FCA5A5; background: none; padding: 0; }
+
+  .payment-block {
+    padding: 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .payment-block h4 { font-size: 14px; font-weight: 800; margin: 0 0 12px; }
+  .pay-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .pay-row span {
+    color: var(--text-muted);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .pay-row b {
+    font-weight: 800;
+    flex: 1;
+    font-size: 13px;
+    word-break: break-all;
+  }
+  .copy-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: var(--panel-3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover {
+    background: rgba(245,158,11,0.2);
+    border-color: rgba(245,158,11,0.4);
+  }
+  .payment-block .btn { width: 100%; margin-top: 4px; }
+
+  .admin-deal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .admin-deal-actions .btn { width: 100%; }
+
+  .admin-secret-block {
+    padding: 14px;
+    background: rgba(245,158,11,0.08);
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 14px;
+  }
+  .admin-secret-block h4 {
+    font-size: 13px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    color: #FCD34D;
+  }
+  .admin-secret-content {
+    font-size: 12.5px;
+    color: var(--text);
+    font-family: 'Courier New', monospace;
+    word-break: break-all;
+    line-height: 1.5;
+    background: rgba(0,0,0,0.25);
+    padding: 10px;
+    border-radius: 8px;
+  }
+
+  /* ============================================================
+     CHAT
+     ============================================================ */
+  .deal-chat {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    min-height: 360px;
+  }
+  .deal-chat h4 { font-size: 14px; font-weight: 800; margin: 0 0 12px; }
+  .chat-messages {
+    flex: 1;
+    min-height: 200px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 12px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .chat-empty {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .chat-msg {
+    max-width: 82%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  .chat-msg.system {
+    align-self: center;
+    background: rgba(255,255,255,0.05);
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    max-width: 100%;
+    border-radius: 10px;
+  }
+  .chat-msg.mine {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #14161B;
+    font-weight: 700;
+  }
+  .chat-msg.other {
+    align-self: flex-start;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .chat-time {
+    font-size: 10px;
+    opacity: 0.6;
+    margin-top: 3px;
+    font-weight: 600;
+  }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input {
+    flex: 1;
+    padding: 11px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .chat-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+  }
+  .chat-input::placeholder { color: var(--text-muted); }
+  .chat-input-row .btn { padding: 11px 16px; font-size: 13px; }
+
+  /* ============================================================
+     SELLER MODAL
+     ============================================================ */
+  .seller-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 14px;
+  }
+  .seller-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #EF4444);
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #14161B;
+    flex: 0 0 54px;
+  }
+  .seller-info { flex: 1; min-width: 0; }
+  .seller-info h3 {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0 0 4px;
+  }
+  .seller-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .seller-rating { color: #FCD34D; }
+  .seller-online { color: #6EE7B7; }
+
+  .review {
+    padding: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 8px;
+  }
+  .review-stars {
+    font-size: 12px;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+  .review-text {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  /* ============================================================
+     STATS BLOCK
+     ============================================================ */
+  .stats-block {
+    max-width: 1080px;
+    margin: 30px auto 0;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 640px) {
+    .stats-block { grid-template-columns: repeat(4, 1fr); }
+  }
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 14px;
+    text-align: center;
+  }
+  .stat-number {
+    font-size: clamp(22px, 5vw, 30px);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.02em;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  /* ============================================================
+     FOOTER
+     ============================================================ */
+  .footer {
+    max-width: 1080px;
+    margin: 30px auto 0;
+    padding: 24px 16px 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .footer-link {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+  .footer-link:hover {
+    color: var(--text);
+    background: var(--panel-2);
+  }
+  .footer-copy {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  /* ============================================================
+     TOAST
+     ============================================================ */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translate(-50%, 20px);
+    z-index: 2000;
+    padding: 12px 22px;
+    background: var(--panel-2);
+    border: 1px solid var(--border-hi);
+    border-radius: 12px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 20px 40px -16px rgba(0,0,0,0.9);
+    opacity: 0;
+    pointer-events: none;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ============================================================
+     ВЕРХНЕЕ УВЕДОМЛЕНИЕ ПРОДАВЦА (ХОЛД)
+     ============================================================ */
+  .seller-alert {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3000;
+    padding: 12px 14px 0;
+    transform: translateY(-130%);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .45s cubic-bezier(.2,.9,.3,1.15), opacity .3s ease;
+  }
+  .seller-alert.show {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .seller-alert-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #3a2c0c, #241d10 70%, #2a2113);
+    border: 1px solid rgba(245,158,11,0.6);
+    box-shadow: 0 26px 54px -20px rgba(0,0,0,0.95), 0 0 0 1px rgba(245,158,11,0.14),
+                0 0 34px -10px rgba(245,158,11,0.55);
+    color: #FDE68A;
+    font-weight: 800;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .seller-alert-icon {
+    font-size: 22px;
+    flex: 0 0 auto;
+    animation: hourglassSpin 2.4s ease-in-out infinite;
+  }
+  @keyframes hourglassSpin {
+    0%, 70% { transform: rotate(0deg); }
+    85% { transform: rotate(180deg); }
+    100% { transform: rotate(180deg); }
+  }
+  .seller-alert-text { flex: 1; min-width: 0; }
+  .seller-alert-close {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(245,158,11,0.18);
+    border: 1px solid rgba(245,158,11,0.35);
+    color: #FDE68A;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .seller-alert-close:hover { background: rgba(239,68,68,0.25); color: #FCA5A5; }
+
+  /* ============================================================
+     SCROLLBAR
+     ============================================================ */
+  .chat-messages::-webkit-scrollbar,
+  .modal::-webkit-scrollbar {
+    width: 8px;
+    height: 6px;
+  }
+  .chat-messages::-webkit-scrollbar-thumb,
+  .modal::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ ВЕРХНЕЕ УВЕДОМЛЕНИЕ ПРОДАВЦА ============ -->
+<div id="sellerAlert" class="seller-alert">
+  <div class="seller-alert-inner">
+    <span class="seller-alert-icon">⏳</span>
+    <span class="seller-alert-text" id="sellerAlertText"></span>
+    <button class="seller-alert-close" id="sellerAlertClose" title="Закрыть">×</button>
+  </div>
+</div>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-mark">💎</span>
+      <span>Loot<span class="logo-accent">Pay</span></span>
+    </div>
+    <div class="header-actions">
+      <button id="sellBtn" class="sell-btn">+ Продать аккаунт</button>
+      <button id="authBtn" class="auth-btn">Войти</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <section class="hero">
+    <h1>Биржа аккаунтов <span>мобильных игр</span></h1>
+    <p>Гарант на сайте · 10 игр · 1000+ лотов · Чат прямо в сделке</p>
+  </section>
+
+  <div class="promo-banner">
+    <span class="promo-fire">🔥</span>
+    <span>Акция для новичков: <b>Первая продажа без комиссии (0%)!</b></span>
+  </div>
+
+  <div class="game-tabs" id="gameTabs"></div>
+
+  <div class="controls">
+    <input id="searchInput" class="search-input" type="text" placeholder="🔍 Поиск по названию или описанию...">
+    <select id="sortSelect" class="sort-select">
+      <option value="default">По умолчанию</option>
+      <option value="price_asc">Цена: сначала дешевле</option>
+      <option value="price_desc">Цена: сначала дороже</option>
+      <option value="attr_desc">По главному параметру ↓</option>
+    </select>
+  </div>
+
+  <div class="products-grid" id="productsGrid"></div>
+
+  <div class="load-more-wrap">
+    <button id="loadMoreBtn" class="btn btn-primary" style="display:none">Показать еще</button>
+  </div>
+</main>
+
+<section class="stats-block">
+  <div class="stat-card">
+    <div class="stat-number">16 480+</div>
+    <div class="stat-label">успешных продаж</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">4 200+</div>
+    <div class="stat-label">довольных игроков</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">4.9 ★</div>
+    <div class="stat-label">средний рейтинг</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">0%</div>
+    <div class="stat-label">комиссия на первую продажу</div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-links">
+    <button class="footer-link" data-info="rules">Правила биржи</button>
+    <button class="footer-link" data-info="guarantor">Как работает гарант</button>
+  </div>
+  <div class="footer-copy">LootPay © 2026</div>
+</footer>
+
+<!-- ============ LOGIN / REGISTER MODAL ============ -->
+<div id="loginModal" class="modal">
+  <div class="modal-content modal-narrow">
+    <div class="modal-header">
+      <h2>Вход в LootPay</h2>
+      <button class="modal-close" data-close="loginModal">×</button>
+    </div>
+
+    <div class="tabs" id="loginTabs">
+      <button class="tab active" type="button" data-ltab="login">Вход</button>
+      <button class="tab" type="button" data-ltab="register">Регистрация</button>
+    </div>
+
+    <div id="ltab-login" class="tab-content active">
+      <form id="loginForm" class="login-form">
+        <div class="form-group">
+          <label>Ник</label>
+          <input id="loginInput" type="text" placeholder="Ваш ник" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <input id="loginPassword" type="password" placeholder="Пароль" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Войти</button>
+      </form>
+      <p class="login-error" id="loginError"></p>
+    </div>
+
+    <div id="ltab-register" class="tab-content">
+      <form id="registerForm" class="login-form">
+        <div class="form-group">
+          <label>Придумайте ник</label>
+          <input id="regLogin" type="text" placeholder="Ваш ник" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Придумайте пароль</label>
+          <input id="regPassword" type="password" placeholder="Пароль" autocomplete="new-password">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%">Зарегистрироваться</button>
+      </form>
+      <p class="login-error" id="registerError"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PROFILE MODAL ============ -->
+<div id="profileModal" class="modal">
+  <div class="modal-content modal-wide">
+    <div class="modal-header">
+      <h2>👤 Профиль: <span id="profileLogin"></span></h2>
+      <button class="modal-close" data-close="profileModal">×</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-ptab="orders">Мои покупки</button>
+      <button class="tab" data-ptab="sales">Мои продажи</button>
+      <button class="tab" data-ptab="lots">Мои лоты</button>
+    </div>
+    <div id="ptab-orders" class="tab-content active">
+      <div id="profileOrders"></div>
+    </div>
+    <div id="ptab-sales" class="tab-content">
+      <div id="profileSales"></div>
+    </div>
+    <div id="ptab-lots" class="tab-content">
+      <div id="profileLots"></div>
+    </div>
+    <div style="margin-top:16px">
+      <button id="logoutBtn" class="btn btn-danger" style="width:100%">Выйти из аккаунта</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ADMIN MODAL ============ -->
+<div id="adminModal" class="modal">
+  <div class="modal-content modal-wide">
+    <div class="modal-header">
+      <h2>⚙️ Админ-панель</h2>
+      <button class="modal-close" data-close="adminModal">×</button>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-atab="orders">Заказы и сделки</button>
+      <button class="tab" data-atab="products">Управление товарами</button>
+      <button class="tab" data-atab="payment">Реквизиты оплаты</button>
+    </div>
+    <div id="atab-orders" class="tab-content active">
+      <div id="adminOrdersList"></div>
+    </div>
+    <div id="atab-products" class="tab-content">
+      <button id="addProductBtn" class="btn btn-primary" style="width:100%;margin-bottom:12px">+ Добавить лот</button>
+      <select id="adminGameFilter" class="form-input" style="margin-bottom:12px"></select>
+      <div id="adminProductsList"></div>
+      <div style="text-align:center;margin-top:10px">
+        <button id="adminLoadMoreBtn" class="btn btn-primary" style="display:none">Показать еще</button>
+      </div>
+    </div>
+    <div id="atab-payment" class="tab-content">
+      <div class="form-group">
+        <label>Номер карты / СБП</label>
+        <input id="cfgCard" type="text" class="form-input" placeholder="2202 2000 0000 0000">
+      </div>
+      <div class="form-group">
+        <label>Банк</label>
+        <input id="cfgBank" type="text" class="form-input" placeholder="Сбербанк">
+      </div>
+      <div class="form-group">
+        <label>Телефон для перевода</label>
+        <input id="cfgPhone" type="text" class="form-input" placeholder="+7 (900) 000-00-00">
+      </div>
+      <button id="savePaymentBtn" class="btn btn-primary" style="width:100%">💾 Сохранить реквизиты</button>
+      <p class="form-saved" id="paymentSaved" style="display:none">✅ Реквизиты сохранены</p>
+    </div>
+    <div style="margin-top:16px">
+      <button id="adminLogoutBtn" class="btn btn-danger" style="width:100%">Выйти из аккаунта</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DEAL MODAL ============ -->
+<div id="dealModal" class="modal">
+  <div class="modal-content modal-wide">
+    <div class="modal-header">
+      <div>
+        <h2>Сделка <span id="dealOrderId"></span></h2>
+        <p class="deal-subtitle" id="dealSubtitle"></p>
+      </div>
+      <button class="modal-close" data-close="dealModal">×</button>
+    </div>
+
+    <div id="dealHoldBanner" class="hold-banner"></div>
+
+    <div class="deal-grid">
+      <div class="deal-info">
+        <div class="deal-lot-block">
+          <h3 id="dealLotName"></h3>
+          <p class="deal-lot-desc" id="dealLotDesc"></p>
+          <div class="deal-meta">
+            <span>Сумма к оплате</span>
+            <b id="dealPrice"></b>
+          </div>
+          <div class="deal-meta">
+            <span>Статус</span>
+            <b id="dealStatus"></b>
+          </div>
+        </div>
+
+        <div class="payment-block" id="paymentBlock">
+          <h4>💳 Оплата по реквизитам гаранта</h4>
+          <div class="pay-row">
+            <span>Карта / СБП</span>
+            <b id="payCard"></b>
+            <button class="copy-btn" data-copy="payCard" title="Скопировать">📋</button>
+          </div>
+          <div class="pay-row">
+            <span>Банк</span>
+            <b id="payBank"></b>
+          </div>
+          <div class="pay-row">
+            <span>Телефон</span>
+            <b id="payPhone"></b>
+            <button class="copy-btn" data-copy="payPhone" title="Скопировать">📋</button>
+          </div>
+          <button id="paidBtn" class="btn btn-success">✅ Я оплатил</button>
+        </div>
+
+        <div class="admin-secret-block" id="adminSecretBlock" style="display:none">
+          <h4>🔐 Данные аккаунта (видны только продавцу и гаранту)</h4>
+          <div class="admin-secret-content" id="adminSecretContent"></div>
+        </div>
+
+        <div class="admin-deal-actions" id="adminDealActions" style="display:none">
+          <button id="confirmHoldBtn" class="btn btn-success">💰 Подтвердить зачисление денег (в холд)</button>
+          <button id="confirmDealBtn" class="btn btn-success">✅ Завершить сделку (Выплатить продавцу)</button>
+          <button id="cancelDealBtn" class="btn btn-danger">Отменить заказ</button>
+        </div>
+
+        <div class="admin-deal-actions" id="buyerActions" style="display:none">
+          <button id="buyerConfirmBtn" class="btn btn-success">✅ Подтвердить получение товара</button>
+        </div>
+      </div>
+
+      <div class="deal-chat">
+        <h4>💬 Чат сделки</h4>
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="chat-input-row">
+          <input id="chatInput" class="chat-input" type="text" placeholder="Написать сообщение...">
+          <button id="chatSend" class="btn btn-primary">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PRODUCT EDIT MODAL ============ -->
+<div id="productModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="productModalTitle">Редактировать лот</h2>
+      <button class="modal-close" data-close="productModal">×</button>
+    </div>
+    <input type="hidden" id="productEditId">
+    <div class="form-group">
+      <label>Игра</label>
+      <select id="productGame" class="form-input"></select>
+    </div>
+    <div class="form-group">
+      <label>Название</label>
+      <input id="productName" type="text" class="form-input" placeholder="42 500 кубков | 78 бойцов">
+    </div>
+    <div class="form-group">
+      <label>Описание</label>
+      <textarea id="productDesc" class="form-input" rows="3" placeholder="Описание лота..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Данные аккаунта (видны только админу)</label>
+      <textarea id="productSecret" class="form-input" rows="2" placeholder="Логин, пароль, почта"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Цена (₽)</label>
+      <input id="productPrice" type="number" class="form-input" placeholder="2400">
+    </div>
+    <div class="form-group">
+      <label>Статус</label>
+      <select id="productStatus" class="form-input">
+        <option value="active">В продаже</option>
+        <option value="sold">Продано</option>
+      </select>
+    </div>
+    <button id="saveProductBtn" class="btn btn-primary" style="width:100%">💾 Сохранить лот</button>
+  </div>
+</div>
+
+<!-- ============ SELL MODAL ============ -->
+<div id="sellModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>+ Продать аккаунт</h2>
+      <button class="modal-close" data-close="sellModal">×</button>
+    </div>
+    <div class="form-group">
+      <label>Игра</label>
+      <select id="sellGame" class="form-input"></select>
+    </div>
+    <div class="form-group">
+      <label>Заголовок объявления</label>
+      <input id="sellName" type="text" class="form-input" placeholder="42 500 кубков | 78 бойцов">
+    </div>
+    <div class="form-group">
+      <label>Описание для витрины</label>
+      <textarea id="sellDesc" class="form-input" rows="3" placeholder="Подробно опишите аккаунт..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Данные от аккаунта (логин, пароль, почта)</label>
+      <textarea id="sellSecret" class="form-input" rows="2" placeholder="Логин, пароль, привязка"></textarea>
+      <p class="form-hint">⚠️ Эти данные скрыты от обычных посетителей. Их видят только вы и гарант.</p>
+    </div>
+    <div class="form-group">
+      <label>Цена (₽)</label>
+      <input id="sellPrice" type="number" class="form-input" placeholder="2400">
+    </div>
+    <p class="form-hint" id="sellCommissionHint" style="margin-bottom:12px"></p>
+    <button id="submitSellBtn" class="btn btn-primary" style="width:100%">Опубликовать лот</button>
+  </div>
+</div>
+
+<!-- ============ SELLER MODAL ============ -->
+<div id="sellerModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Профиль продавца</h2>
+      <button class="modal-close" data-close="sellerModal">×</button>
+    </div>
+    <div class="seller-header">
+      <div class="seller-avatar" id="sellerAvatar">S</div>
+      <div class="seller-info">
+        <h3 id="sellerName"></h3>
+        <div class="seller-meta">
+          <span class="seller-rating" id="sellerRating"></span>
+          <span class="seller-online" id="sellerOnline"></span>
+        </div>
+        <div class="seller-meta" style="margin-top:4px">
+          <span id="sellerSince"></span>
+        </div>
+      </div>
+    </div>
+    <h3 class="section-subtitle">Отзывы покупателей</h3>
+    <div id="sellerReviews"></div>
+  </div>
+</div>
+
+<!-- ============ SECRET MODAL ============ -->
+<div id="secretModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>🔐 Данные аккаунта</h2>
+      <button class="modal-close" data-close="secretModal">×</button>
+    </div>
+    <div id="secretContent" class="admin-secret-content"></div>
+  </div>
+</div>
+
+<!-- ============ INFO MODAL ============ -->
+<div id="infoModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="infoTitle"></h2>
+      <button class="modal-close" data-close="infoModal">×</button>
+    </div>
+    <div id="infoContent" style="font-size:13.5px;line-height:1.6;color:var(--text)"></div>
+  </div>
+</div>
+
+<div id="toastEl" class="toast"></div>
+
+<!-- ============ FIREBASE COMPAT CDN ============ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* ============================================================
+   0. FIREBASE
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBdBCnQah4007JTcH540lhyQb-9TfBEYWk",
+  authDomain: "lootpay-live.firebaseapp.com",
+  databaseURL: "https://lootpay-live-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "lootpay-live",
+  storageBucket: "lootpay-live.firebasestorage.app",
+  messagingSenderId: "512608685107",
+  appId: "1:512608685107:web:d2d0aaed18c0cd0adb2746"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+/* ============================================================
+   1. КОНФИГУРАЦИЯ САЙТА
+   ============================================================ */
+const SITE_CONFIG = {
+  admin: { login: 'DagRoot_94x', password: 'Lp#88vK2!mQ9z' },
+  user:  { login: 'Gamer05',     password: '12345' },
+  payment: {
+    card: '2200 7007 4829 1940',
+    bank: 'Т-Банк (Тинькофф) / СБП',
+    phone: '+7 (928) 541-89-32'
+  }
+};
+
+/* ============================================================
+   2. ИГРЫ (10 категорий)
+   ============================================================ */
+const GAMES = [
+  { id: 'brawl',    name: 'Brawl Stars',       icon: '⚔️' },
+  { id: 'standoff', name: 'Standoff 2',        icon: '🔫' },
+  { id: 'pubg',     name: 'PUBG Mobile',       icon: '🎯' },
+  { id: 'genshin',  name: 'Genshin Impact',    icon: '✨' },
+  { id: 'mlbb',     name: 'Mobile Legends',    icon: '🛡️' },
+  { id: 'clash',    name: 'Clash Royale',      icon: '👑' },
+  { id: 'roblox',   name: 'Roblox',            icon: '🎮' },
+  { id: 'freefire', name: 'Free Fire',         icon: '🔥' },
+  { id: 'codm',     name: 'Call of Duty: Mobile', icon: '💥' },
+  { id: 'crmp',     name: 'Black Russia',      icon: '🚗' }
+];
+
+/* ============================================================
+   3. ПРОДАВЦЫ С РЕЙТИНГОМ И ОТЗЫВАМИ
+   ============================================================ */
+const SELLERS_DB = {
+  'KizaruShop': {
+    rating: 4.9, online: true, since: '2022',
+    reviews: [
+      'Всё чётко, данные пришли за 2 минуты, гарант топ',
+      'Отличный продавец, всё как в описании',
+      'Быстро, безопасно, рекомендую',
+      'Покупал уже третий аккаунт — ни одного вопроса'
+    ]
+  },
+  'GhostTrade': {
+    rating: 5.0, online: true, since: '2021',
+    reviews: [
+      'Профессионально, гарант на сайте реально работает',
+      'Реально рабочий акк, всё ок',
+      'Сделка прошла гладко, спасибо',
+      'Помог с привязкой почты, всё объяснил'
+    ]
+  },
+  'BrawlKing': {
+    rating: 4.8, online: false, since: '2023',
+    reviews: [
+      'Цена адекватная, всё честно',
+      'Аккаунт полностью соответствует описанию',
+      'Спасибо за оперативность!',
+      'Немного отвечал долго, но результат отличный'
+    ]
+  },
+  'StandoffPro': {
+    rating: 4.9, online: true, since: '2022',
+    reviews: [
+      'Второй раз покупаю, всегда топ',
+      'Продавец на связи, помог с привязкой',
+      'Рекомендую, продавец проверенный',
+      'Нож и аркана ровно как в лоте, всё честно'
+    ]
+  },
+  'DarkSeller': {
+    rating: 4.7, online: true, since: '2023',
+    reviews: [
+      'Хороший акк за свои деньги',
+      'Всё прошло без проблем',
+      'Отвечает быстро, сделка чистая',
+      'Чуть задержал передачу, но всё в итоге ок'
+    ]
+  },
+  'LootMaster': {
+    rating: 5.0, online: true, since: '2020',
+    reviews: [
+      'Всё чётко, данные пришли за 2 минуты, гарант топ',
+      'Лучший продавец на бирже',
+      'Реально рабочий акк, всё ок',
+      'Уже 5 сделок с ним — всегда идеально'
+    ]
+  },
+  'ShadowTrade': {
+    rating: 4.8, online: false, since: '2022',
+    reviews: [
+      'Сделка прошла гладко, спасибо',
+      'Аккаунт полностью соответствует описанию',
+      'Рекомендую',
+      'Адекватный продавец, всё по договорённости'
+    ]
+  },
+  'GameMaster': {
+    rating: 4.9, online: true, since: '2021',
+    reviews: [
+      'Профессионально, гарант на сайте работает',
+      'Быстро, безопасно, рекомендую',
+      'Цена адекватная, всё честно',
+      'Отличный сервис, помог после сделки'
+    ]
+  },
+  'ProGamer': {
+    rating: 4.6, online: true, since: '2024',
+    reviews: [
+      'Норм акк, свои деньги отрабатывает',
+      'Продавец на связи',
+      'Всё ок, спасибо',
+      'Немного не совпало описание, но в целом норм'
+    ]
+  },
+  'AccountPro': {
+    rating: 4.9, online: false, since: '2022',
+    reviews: [
+      'Отличный продавец, всё как в описании',
+      'Спасибо за оперативность!',
+      'Рекомендую, продавец проверенный',
+      'Всё передал через гаранта, вопросов ноль'
+    ]
+  },
+  'Gamer05': {
+    rating: 5.0, online: true, since: '2025',
+    reviews: [
+      'Первый мой покупатель — всё прошло идеально, рекомендую!',
+      'Быстрая передача данных через гаранта, спасибо',
+      'Аккаунт полностью соответствует описанию'
+    ]
+  }
+};
+
+const SELLER_NAMES = Object.keys(SELLERS_DB).filter(function (n) { return n !== SITE_CONFIG.user.login; });
+
+function pickSeller() {
+  return SELLER_NAMES[Math.floor(Math.random() * SELLER_NAMES.length)];
+}
+
+/* ============================================================
+   4. ВСПОМОГАТЕЛЬНЫЕ ГЕНЕРАТОРЫ
+   ============================================================ */
+function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function fmt(n) { return Number(n).toLocaleString('ru-RU'); }
+function randPass() { return Math.random().toString(36).slice(2, 10); }
+function randLogin(prefix) { return prefix + '_' + rnd(1000, 99999); }
+
+function uniquePick(arr, n) {
+  const copy = arr.slice();
+  const out = [];
+  for (let i = 0; i < n && copy.length; i++) {
+    out.push(copy.splice(Math.floor(Math.random() * copy.length), 1)[0]);
+  }
+  return out;
+}
+
+/* ============================================================
+   5. УМНЫЙ ГЕНЕРАТОР ЛОТОВ ПО ИГРАМ (~95–115 на игру)
+   ============================================================ */
+const GAME_GENERATORS = {
+
+  /* ---------- Brawl Stars ---------- */
+  brawl: function () {
+    const cups = [3800, 5200, 7400, 9600, 12400, 15800, 19200, 23600, 28500, 33400, 39200, 45800, 52700, 61400, 72300];
+    const brawlers = [22, 28, 34, 41, 47, 53, 58, 64, 69, 74, 79, 83, 86];
+    const legends = ['Леон', 'Ворон', 'Спайк', 'Амбер', 'Честер', 'Кит', 'Кэндзи', 'Драко', 'Мег', 'Сэнди', 'Корделиус', 'Мелоди', 'Гейл', 'Байрон'];
+    const extras = [
+      'Brawl Pass Plus', '140 гемов', 'полная смена данных', 'олд-аккаунт 2019 года',
+      'родная почта', 'Звёздная Шелли', '3 купленных Brawl Pass', '15 редких скинов',
+      '5 мегаящиков', 'все мифики собраны', 'Brawl Pass 12 сезонов', 'золотая Шелли'
+    ];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const c = pick(cups);
+      const b = pick(brawlers);
+      const ls = uniquePick(legends, rnd(2, 4));
+      const e = pick(extras);
+      const price = Math.max(250, Math.round(c / 17 + b * 12 + rnd(100, 700)));
+      out.push({
+        id: 'bs_' + i + '_' + rnd(1000, 9999),
+        gameId: 'brawl',
+        name: fmt(c) + ' кубков · ' + b + ' бойцов · ' + ls.slice(0, 2).join(', ') + ' · ' + e,
+        desc: 'Аккаунт Brawl Stars: ' + fmt(c) + ' кубков, ' + b + ' бойцов. Легендарные бойцы: ' + ls.join(', ') + '. Дополнительно: ' + e + '.',
+        attr: c,
+        attrLabel: 'кубков',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('brawl') + '@mail.ru | Пароль: ' + randPass() + ' | Почта: родная'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- Standoff 2 ---------- */
+  standoff: function () {
+    const knives = ['Керамбит', 'M9 Байонет', 'Тычковый нож', 'Нож-бабочка', 'Кунай', 'Стилет', 'Кинжал', 'Танто', 'Штык-нож', 'Охотничий нож'];
+    const arcanas = ['Аркана', 'Аркана Мейлсторм', 'Аркана Фейк', 'Аркана Золотая', 'Аркана Ледяная', 'Аркана Огненная', 'Аркана Кровавая'];
+    const golds = [500, 1200, 2500, 5000, 8000, 12000, 20000, 35000, 50000, 80000, 120000];
+    const ranks = ['Бронза', 'Серебро', 'Золото', 'Платина', 'Алмаз', 'Мастер', 'Легенда', 'Элита'];
+    const skins = ['+ 10 скинов', '+ 25 скинов', '+ 40 скинов', '+ 60 скинов', '+ 90 скинов'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const kn = pick(knives);
+      const ar = pick(arcanas);
+      const g = pick(golds);
+      const rk = pick(ranks);
+      const sk = pick(skins);
+      const price = Math.max(300, Math.round(g / 14 + rnd(250, 900)));
+      out.push({
+        id: 'so_' + i + '_' + rnd(1000, 9999),
+        gameId: 'standoff',
+        name: kn + ' + ' + ar + ' · ' + fmt(g) + ' голды · Ранг: ' + rk,
+        desc: 'Аккаунт Standoff 2: ' + kn + ', ' + ar + ', ' + fmt(g) + ' голды. Ранг: ' + rk + '. ' + sk + '.',
+        attr: g,
+        attrLabel: 'голды',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('so2') + '@mail.ru | Пароль: ' + randPass() + ' | Привязка: снимается'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- PUBG Mobile ---------- */
+  pubg: function () {
+    const tiers = ['Бронза', 'Серебро', 'Золото', 'Платина', 'Алмаз', 'Корона', 'Ас', 'Конкерор'];
+    const mythics = ['АКМ Мифик', 'M416 Ледник', 'Скар-Л Мифик', 'Караж', 'Ледяной Мифик', 'ПП Мифик', 'Мифик-костюм', 'Ледяная королева'];
+    const rps = ['RP 1 сезон', 'RP 4 сезона', 'RP A5', 'RP A8', 'RP A12', 'RP A15'];
+    const extras = ['+ 15 скинов', '+ 30 скинов', '+ 50 скинов', 'родная почта', 'смена данных включена'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const t = pick(tiers);
+      const m = pick(mythics);
+      const rp = pick(rps);
+      const ex = pick(extras);
+      const attr = rnd(1200, 12000);
+      const price = Math.max(500, Math.round(attr / 3 + rnd(400, 2500)));
+      out.push({
+        id: 'pg_' + i + '_' + rnd(1000, 9999),
+        gameId: 'pubg',
+        name: t + ' · ' + m + ' · ' + rp + ' · ' + fmt(attr) + ' трофеев',
+        desc: 'PUBG Mobile аккаунт. Тиер: ' + t + '. В комплекте: ' + m + ', ' + rp + ', ' + fmt(attr) + ' трофеев. ' + ex + '.',
+        attr: attr,
+        attrLabel: 'трофеев',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('pubg') + '@mail.ru | Пароль: ' + randPass() + ' | Почта: родная'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- Genshin Impact ---------- */
+  genshin: function () {
+    const ars = [54, 55, 56, 57, 58, 59, 60];
+    const chars = ['Ху Тао', 'Райдэн', 'Нахида', 'Нилу', 'Кэ Цин', 'Дилюк', 'Чжун Ли', 'Венти', 'Кли', 'Аяка', 'Аято', 'Итто', 'Аль-Хайтам', 'Сяо', 'Гань Юй', 'Е Лань', 'Кокоми', 'Фурина', 'Навия', 'Арлекино'];
+    const weapons = ['Красный рог', 'Копьё Хомы', 'Меч Тысячи', 'Небесный крылатый', 'Лук Амоса', 'Волчья смерть', 'Рассекатель', 'Кровавый меч'];
+    const extras = ['+ 12000 примогемов', '+ 8000 примогемов', 'БП куплен', 'Луна подписка', 'все архонты собраны'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const ar = pick(ars);
+      const cs = uniquePick(chars, rnd(3, 7));
+      const w = pick(weapons);
+      const ex = pick(extras);
+      const price = Math.max(1200, Math.round((ar - 50) * 1200 + cs.length * 3500 + rnd(500, 6000)));
+      out.push({
+        id: 'gi_' + i + '_' + rnd(1000, 9999),
+        gameId: 'genshin',
+        name: 'AR ' + ar + ' · 5★: ' + cs.slice(0, 3).join(', ') + ' · ' + w,
+        desc: 'Genshin Impact аккаунт. AR ' + ar + '. 5★ персонажи: ' + cs.join(', ') + '. Оружие: ' + w + '. ' + ex + '.',
+        attr: ar,
+        attrLabel: 'AR',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('genshin') + '@mail.ru | Пароль: ' + randPass() + ' | Привязка: снимается'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- Mobile Legends ---------- */
+  mlbb: function () {
+    const ranks = ['Эпик', 'Легенда', 'Легенда+', 'Мифик', 'Мифик Слава', 'Божество'];
+    const heroes = [70, 85, 100, 112, 120, 128, 132];
+    const skins = [40, 70, 100, 140, 200, 280, 350];
+    const extras = ['+ 2 коллекционных скина', 'полный набор эмблем', '+ 5000 магии', 'все герои открыты', '+ 10 скинов на марксов'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const r = pick(ranks);
+      const h = pick(heroes);
+      const s = pick(skins);
+      const ex = pick(extras);
+      const price = Math.max(500, Math.round(h * 45 + s * 25 + rnd(300, 2500)));
+      out.push({
+        id: 'ml_' + i + '_' + rnd(1000, 9999),
+        gameId: 'mlbb',
+        name: 'Ранг: ' + r + ' · ' + h + ' героев · ' + s + ' скинов · ' + ex,
+        desc: 'Mobile Legends аккаунт. Ранг: ' + r + '. ' + h + ' героев, ' + s + ' скинов. ' + ex + '.',
+        attr: h,
+        attrLabel: 'героев',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('mlbb') + '@mail.ru | Пароль: ' + randPass() + ' | Почта: родная'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- Clash Royale ---------- */
+  clash: function () {
+    const trophies = [3200, 4200, 5200, 6000, 6800, 7500, 8200, 9000, 10000, 11500];
+    const arenas = ['Арена 14', 'Арена 15', 'Арена 16', 'Арена 17', 'Легендарная арена'];
+    const cards = [48, 60, 72, 84, 96, 108, 120];
+    const extras = ['+ 6 легендарок', 'Король 14 уровня', 'Башни 15 уровня', '+ 3 эволюции', 'полный набор заклинаний'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const t = pick(trophies);
+      const a = pick(arenas);
+      const c = pick(cards);
+      const ex = pick(extras);
+      const price = Math.max(400, Math.round(t / 4 + c * 35 + rnd(300, 2000)));
+      out.push({
+        id: 'cr_' + i + '_' + rnd(1000, 9999),
+        gameId: 'clash',
+        name: fmt(t) + ' трофеев · ' + a + ' · ' + c + ' карт · ' + ex,
+        desc: 'Clash Royale аккаунт. ' + fmt(t) + ' трофеев. ' + a + ', ' + c + ' карт. ' + ex + '.',
+        attr: t,
+        attrLabel: 'трофеев',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('cr') + '@mail.ru | Пароль: ' + randPass() + ' | Supercell ID: родной'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- Roblox ---------- */
+  roblox: function () {
+    const robux = [400, 800, 1500, 3000, 5000, 10000, 20000, 50000];
+    const items = ['Доминатор', 'Валькирия', 'Голова-блок', 'Шляпа-невидимка', 'Плащ Тьмы', 'Меч Судного дня', 'Крылья', 'Топ-шляпа'];
+    const extras = ['+ 10 лимиток', 'премиум 3 месяца', '+ 30 игровых пропусков', 'аккаунт 2019 года'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const r = pick(robux);
+      const it = pick(items);
+      const ex = pick(extras);
+      const price = Math.max(300, Math.round(r / 3 + rnd(200, 900)));
+      out.push({
+        id: 'rb_' + i + '_' + rnd(1000, 9999),
+        gameId: 'roblox',
+        name: fmt(r) + ' Robux · ' + it + ' · ' + ex,
+        desc: 'Roblox аккаунт. ' + fmt(r) + ' Robux на счету. ' + it + ' в инвентаре. ' + ex + '.',
+        attr: r,
+        attrLabel: 'Robux',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('rbx') + '@mail.ru | Пароль: ' + randPass() + ' | Почта: родная'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- Free Fire ---------- */
+  freefire: function () {
+    const diamonds = [300, 800, 1500, 3000, 5000, 10000, 25000, 50000];
+    const ranks = ['Бронза', 'Серебро', 'Золото', 'Платина', 'Алмаз', 'Герой', 'Мастер'];
+    const bundles = ['Мифик-бандл', 'Легендарный бандл', 'Питомец', 'Оружие Evo', 'Скин на персонажа', '+ 15 скинов'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const d = pick(diamonds);
+      const r = pick(ranks);
+      const b = pick(bundles);
+      const price = Math.max(200, Math.round(d / 7 + rnd(250, 900)));
+      out.push({
+        id: 'ff_' + i + '_' + rnd(1000, 9999),
+        gameId: 'freefire',
+        name: fmt(d) + ' алмазов · Ранг: ' + r + ' · ' + b,
+        desc: 'Free Fire аккаунт. ' + fmt(d) + ' алмазов. Ранг: ' + r + '. ' + b + '.',
+        attr: d,
+        attrLabel: 'алмазов',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('ff') + '@mail.ru | Пароль: ' + randPass() + ' | Facebook: снимается'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- Call of Duty: Mobile ---------- */
+  codm: function () {
+    const ranks = ['Про', 'Мастер', 'Грандмастер', 'Легенда', 'Легенда+'];
+    const weapons = ['Мифик Дракон', 'Легендарка AK117', 'Мифик QQ9', 'Золотой AK-47', 'Ледяной M4', 'Мифик СВД', 'Легендарка Fennec'];
+    const levels = [150, 200, 250, 300, 350];
+    const extras = ['+ 20 скинов', '+ 40 скинов', 'все мифики', 'полный набор операторов', 'родная почта'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const r = pick(ranks);
+      const w = pick(weapons);
+      const lv = pick(levels);
+      const ex = pick(extras);
+      const price = Math.max(600, Math.round(lv * 25 + rnd(500, 9000)));
+      out.push({
+        id: 'cod_' + i + '_' + rnd(1000, 9999),
+        gameId: 'codm',
+        name: 'Ранг: ' + r + ' · ' + w + ' · Ур. ' + lv + ' · ' + ex,
+        desc: 'Call of Duty: Mobile аккаунт. Ранг: ' + r + '. Оружие: ' + w + '. Уровень: ' + lv + '. ' + ex + '.',
+        attr: lv,
+        attrLabel: 'уровень',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('codm') + '@mail.ru | Пароль: ' + randPass() + ' | Activision: снимается'
+      });
+    }
+    return out;
+  },
+
+  /* ---------- Black Russia ---------- */
+  crmp: function () {
+    const servers = ['Москва', 'Санкт-Петербург', 'Красный', 'Зелёный', 'Свободный', 'Ростов', 'Арзамас', 'Казань', 'Нижний Новгород', 'Тверь'];
+    const virts = [100000, 500000, 1000000, 3000000, 5000000, 10000000, 25000000, 50000000, 100000000];
+    const cars = ['Мерседес', 'БМВ', 'Ауди', 'Ламборгини', 'Феррари', 'Порше', 'Майбах', 'Гелендваген'];
+    const levels = [50, 100, 200, 300, 500, 800, 1000];
+    const extras = ['+ особняк', '+ бизнес', '+ 3 машины', '+ донат 5000', '+ дом', '+ фракция', '+ 5 бизнесов'];
+    const out = [];
+    const n = rnd(95, 115);
+    for (let i = 0; i < n; i++) {
+      const srv = pick(servers);
+      const v = pick(virts);
+      const car = pick(cars);
+      const lv = pick(levels);
+      const ex = pick(extras);
+      const price = Math.max(120, Math.round(v / 9000 + lv + rnd(80, 500)));
+      out.push({
+        id: 'br_' + i + '_' + rnd(1000, 9999),
+        gameId: 'crmp',
+        name: 'Сервер: ' + srv + ' · ' + fmt(v) + ' виртов · ' + car + ' · Ур. ' + lv,
+        desc: 'Black Russia аккаунт. Сервер: ' + srv + '. ' + fmt(v) + ' виртов. Машина: ' + car + '. Уровень: ' + lv + '. ' + ex + '.',
+        attr: v,
+        attrLabel: 'виртов',
+        price: price,
+        seller: pickSeller(),
+        status: Math.random() < 0.85 ? 'active' : 'sold',
+        secret: 'Логин: ' + randLogin('crmp') + '@mail.ru | Пароль: ' + randPass() + ' | Почта: родная'
+      });
+    }
+    return out;
+  }
+};
+
+/* ============================================================
+   6. SESSION STORAGE (только сессия; данные — в Firebase)
+   ============================================================ */
+const STORAGE_PREFIX = 'lootpay_v2_';
+
+const Storage = {
+  get: function (key, fallback) {
+    try {
+      const raw = localStorage.getItem(STORAGE_PREFIX + key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  },
+  set: function (key, value) {
+    try { localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value)); } catch (e) {}
+  }
+};
+
+/* ============================================================
+   7. СОСТОЯНИЕ
+   ============================================================ */
+let products = [];
+let orders = [];
+let messages = {};
+let paymentConfig = Object.assign({}, SITE_CONFIG.payment);
+let session = Storage.get('session', null);
+
+let lotsLoaded = false;
+let seededLots = false;
+let seededPayment = false;
+let notifiedLocally = {};
+
+const state = {
+  currentGame: 'brawl',
+  currentCount: 30,
+  searchQuery: '',
+  sortMode: 'default',
+  adminProductsShown: 50,
+  adminGameFilter: ''
+};
+
+let currentDealOrderId = null;
+let activeAlertOrderId = null;
+let alertTimer = null;
+
+/* чат-подписка */
+let chatOrderId = null;
+let chatRef = null;
+let chatCallback = null;
+
+/* ============================================================
+   8. БАЗОВЫЕ ХЕЛПЕРЫ
+   ============================================================ */
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function fmtTime(ts) {
+  const d = new Date(ts);
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mi = String(d.getMinutes()).padStart(2, '0');
+  return dd + '.' + mm + ' ' + hh + ':' + mi;
+}
+
+function fmtPrice(n) {
+  return Number(n).toLocaleString('ru-RU') + ' ₽';
+}
+
+function getGameById(id) {
+  return GAMES.find(function (g) { return g.id === id; });
+}
+
+function getCurrentOrder() {
+  if (!currentDealOrderId) return null;
+  return orders.find(function (o) { return o.id === currentDealOrderId; }) || null;
+}
+
+function getMessages(orderId) { return messages[orderId] || []; }
+
+function getStatusLabel(status, role) {
+  switch (status) {
+    case 'pending_payment': return 'Ожидает оплаты';
+    case 'paid':            return role === 'admin' ? 'Оплачено — проверить' : 'Оплачено — ждёт выдачи';
+    case 'paid_hold':       return 'Оплачено (Холд)';
+    case 'confirmed':       return 'Получение подтверждено';
+    case 'completed':       return 'Завершено';
+    case 'cancelled':       return 'Отменено';
+    default:                return status || '';
+  }
+}
+
+function saveSession() { Storage.set('session', session); }
+
+function dbSet(path, data) {
+  return db.ref(path).set(data).catch(function (e) {
+    console.error('DB set error', path, e);
+    toast('Ошибка сохранения в базу');
+  });
+}
+
+function dbUpdate(path, data) {
+  return db.ref(path).update(data).catch(function (e) {
+    console.error('DB update error', path, e);
+    toast('Ошибка сохранения в базу');
+  });
+}
+
+function dbRemove(path) {
+  return db.ref(path).remove().catch(function (e) {
+    console.error('DB remove error', path, e);
+    toast('Ошибка удаления из базы');
+  });
+}
+
+/* ============================================================
+   9. TOAST
+   ============================================================ */
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toastEl');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+
+/* ============================================================
+   10. МОДАЛЬНЫЕ ОКНА
+   ============================================================ */
+function openModal(id) {
+  document.querySelectorAll('.modal.active').forEach(function (m) {
+    if (m.id !== id) {
+      m.classList.remove('active');
+      if (m.id === 'dealModal') {
+        unsubscribeChat();
+        currentDealOrderId = null;
+      }
+    }
+  });
+  document.getElementById(id).classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('active');
+  if (!document.querySelector('.modal.active')) {
+    document.body.style.overflow = '';
+  }
+  if (id === 'dealModal') {
+    unsubscribeChat();
+    currentDealOrderId = null;
+  }
+}
+
+/* ============================================================
+   11. АВТОРИЗАЦИЯ + БЫСТРАЯ РЕГИСТРАЦИЯ
+   ============================================================ */
+function openLoginModal(tab) {
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('registerError').textContent = '';
+  document.getElementById('loginPassword').value = '';
+  document.getElementById('regPassword').value = '';
+  switchLoginTab(tab || 'login');
+  openModal('loginModal');
+}
+
+function switchLoginTab(name) {
+  document.querySelectorAll('#loginModal [data-ltab]').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.ltab === name);
+  });
+  document.getElementById('ltab-login').classList.toggle('active', name === 'login');
+  document.getElementById('ltab-register').classList.toggle('active', name === 'register');
+}
+
+function finishLogin(login, role) {
+  session = { login: login, role: role };
+  saveSession();
+  updateAuthButton();
+  closeModal('loginModal');
+  document.getElementById('loginError').textContent = '';
+  document.getElementById('registerError').textContent = '';
+  toast('Добро пожаловать, ' + login);
+  checkSellerHoldNotifications();
+}
+
+async function handleLogin(login, password) {
+  login = (login || '').trim();
+  password = password || '';
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+
+  if (!login || !password) {
+    errEl.textContent = 'Введите ник и пароль';
+    return;
+  }
+
+  if (login === SITE_CONFIG.admin.login && password === SITE_CONFIG.admin.password) {
+    finishLogin(login, 'admin');
+    return;
+  }
+  if (login === SITE_CONFIG.user.login && password === SITE_CONFIG.user.password) {
+    finishLogin(login, 'user');
+    return;
+  }
+
+  if (login.toLowerCase() === SITE_CONFIG.admin.login.toLowerCase() ||
+      login.toLowerCase() === SITE_CONFIG.user.login.toLowerCase()) {
+    errEl.textContent = 'Неверный ник или пароль';
+    return;
+  }
+
+  try {
+    const key = login.toLowerCase();
+    const snap = await db.ref('users/' + key).once('value');
+    const u = snap.val();
+    if (u && u.password === password) {
+      finishLogin(u.login || login, 'user');
+    } else {
+      errEl.textContent = 'Неверный ник или пароль';
+    }
+  } catch (e) {
+    console.error(e);
+    errEl.textContent = 'Ошибка подключения к базе';
+  }
+}
+
+async function handleRegister(login, password) {
+  login = (login || '').trim();
+  password = password || '';
+  const errEl = document.getElementById('registerError');
+  errEl.textContent = '';
+
+  if (!login || !password) {
+    errEl.textContent = 'Заполните ник и пароль';
+    return;
+  }
+  if (login.length < 2 || login.length > 20) {
+    errEl.textContent = 'Ник должен быть от 2 до 20 символов';
+    return;
+  }
+  if (/[.#$\[\]\/"'<>]/.test(login)) {
+    errEl.textContent = 'Ник содержит недопустимые символы';
+    return;
+  }
+  if (login.toLowerCase() === SITE_CONFIG.admin.login.toLowerCase() ||
+      login.toLowerCase() === SITE_CONFIG.user.login.toLowerCase()) {
+    errEl.textContent = 'Этот ник уже занят';
+    return;
+  }
+
+  const key = login.toLowerCase();
+  const userObj = {
+    login: login,
+    password: password,
+    firstSaleFree: true,
+    createdAt: Date.now()
+  };
+
+  try {
+    const res = await db.ref('users/' + key).transaction(function (cur) {
+      if (cur === null) return userObj;
+      return undefined;
+    });
+    if (!res.committed) {
+      errEl.textContent = 'Этот ник уже занят';
+      return;
+    }
+    finishLogin(login, 'user');
+  } catch (e) {
+    console.error(e);
+    errEl.textContent = 'Ошибка подключения к базе';
+  }
+}
+
+function handleLogout() {
+  session = null;
+  saveSession();
+  updateAuthButton();
+  hideSellerAlert();
+  notifiedLocally = {};
+  closeModal('profileModal');
+  closeModal('adminModal');
+  closeModal('dealModal');
+  closeModal('sellModal');
+  toast('Вы вышли из аккаунта');
+}
+
+function updateAuthButton() {
+  const btn = document.getElementById('authBtn');
+  if (!session) {
+    btn.textContent = 'Войти';
+    btn.className = 'auth-btn';
+  } else if (session.role === 'admin') {
+    btn.textContent = '⚙️ Админ-панель';
+    btn.className = 'auth-btn auth-admin';
+  } else {
+    btn.textContent = '👤 ' + session.login;
+    btn.className = 'auth-btn auth-user';
+  }
+}
+
+/* ============================================================
+   12. УВЕДОМЛЕНИЕ ПРОДАВЦА О ХОЛДЕ
+   ============================================================ */
+function showSellerAlert(order) {
+  const el = document.getElementById('sellerAlert');
+  document.getElementById('sellerAlertText').textContent =
+    '⏳ Деньги зачислены (' + fmtPrice(order.price) + ') — ждём подтверждения покупателя. Передайте данные в чат!';
+  el.classList.add('show');
+  activeAlertOrderId = order.id;
+  clearTimeout(alertTimer);
+  alertTimer = setTimeout(hideSellerAlert, 16000);
+}
+
+function hideSellerAlert() {
+  document.getElementById('sellerAlert').classList.remove('show');
+  activeAlertOrderId = null;
+  clearTimeout(alertTimer);
+}
+
+function checkSellerHoldNotifications() {
+  if (!session || session.role !== 'user') {
+    hideSellerAlert();
+    return;
+  }
+  const holdOrders = orders.filter(function (o) {
+    return o.lotSeller === session.login && o.status === 'paid_hold';
+  });
+  const fresh = holdOrders.filter(function (o) {
+    return !o.sellerNotified && !notifiedLocally[o.id];
+  })[0];
+
+  if (fresh) {
+    notifiedLocally[fresh.id] = true;
+    fresh.sellerNotified = true;
+    db.ref('orders/' + fresh.id + '/sellerNotified').set(true).catch(function (e) { console.error(e); });
+    showSellerAlert(fresh);
+  } else if (!holdOrders.length && activeAlertOrderId) {
+    hideSellerAlert();
+  }
+}
+
+/* ============================================================
+   13. ИГРОВЫЕ ТАБЫ
+   ============================================================ */
+function renderGameTabs() {
+  const container = document.getElementById('gameTabs');
+  container.innerHTML = GAMES.map(function (g) {
+    const count = products.filter(function (p) {
+      return p.gameId === g.id && p.status === 'active';
+    }).length;
+    const active = g.id === state.currentGame ? 'active' : '';
+    return '<button class="game-tab ' + active + '" data-game="' + g.id + '">' +
+      '<span class="game-tab-icon">' + g.icon + '</span>' +
+      '<span class="game-tab-name">' + escapeHtml(g.name) + '</span>' +
+      '<span class="game-tab-count">' + count + '</span>' +
+      '</button>';
+  }).join('');
+}
+
+/* ============================================================
+   14. ВИТРИНА
+   ============================================================ */
+function getFilteredProducts() {
+  const search = state.searchQuery.toLowerCase();
+  let list = products.filter(function (p) { return p.gameId === state.currentGame; });
+
+  if (search) {
+    list = list.filter(function (p) {
+      return (p.name || '').toLowerCase().indexOf(search) !== -1 ||
+             (p.desc || '').toLowerCase().indexOf(search) !== -1;
+    });
+  }
+
+  if (state.sortMode === 'price_asc') {
+    list.sort(function (a, b) { return a.price - b.price; });
+  } else if (state.sortMode === 'price_desc') {
+    list.sort(function (a, b) { return b.price - a.price; });
+  } else if (state.sortMode === 'attr_desc') {
+    list.sort(function (a, b) { return (b.attr || 0) - (a.attr || 0); });
+  }
+  return list;
+}
+
+function renderProductCard(p) {
+  const game = getGameById(p.gameId);
+  const seller = SELLERS_DB[p.seller];
+  const rating = seller ? '⭐ ' + seller.rating : '⭐ —';
+  const sold = p.status === 'sold';
+
+  return '<div class="product-card' + (sold ? ' sold' : '') + '">' +
+    '<div class="product-header">' +
+      '<span class="product-game">' + (game ? game.icon + ' ' + escapeHtml(game.name) : '') + '</span>' +
+      '<button class="seller-link" data-seller="' + escapeHtml(p.seller) + '">👤 ' + escapeHtml(p.seller) + ' ' + rating + '</button>' +
+    '</div>' +
+    '<h3 class="product-name">' + escapeHtml(p.name) + '</h3>' +
+    '<p class="product-desc">' + escapeHtml(p.desc || '') + '</p>' +
+    '<div class="product-footer">' +
+      '<div class="product-price">' + fmtPrice(p.price) + '</div>' +
+      (sold
+        ? '<button class="btn btn-sold" disabled>Продано</button>'
+        : '<button class="btn btn-buy" data-buy="' + p.id + '">Купить</button>') +
+    '</div>' +
+  '</div>';
+}
+
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+  if (!lotsLoaded) {
+    grid.innerHTML = '<div class="empty-state">Загрузка лотов...</div>';
+    loadMoreBtn.style.display = 'none';
+    return;
+  }
+
+  const all = getFilteredProducts();
+  const list = all.slice(0, state.currentCount);
+
+  if (list.length === 0) {
+    grid.innerHTML = '<div class="empty-state">Ничего не найдено 🔍</div>';
+    updateLoadMoreButton(all.length);
+    return;
+  }
+
+  grid.innerHTML = list.map(renderProductCard).join('');
+  updateLoadMoreButton(all.length);
+}
+
+function updateLoadMoreButton(total) {
+  const btn = document.getElementById('loadMoreBtn');
+  btn.style.display = (state.currentCount < total) ? 'inline-flex' : 'none';
+}
+
+/* ============================================================
+   15. ПОКУПКА
+   ============================================================ */
+function handleBuy(lotId) {
+  if (!session) {
+    openLoginModal('login');
+    document.getElementById('loginError').textContent = 'Войдите в аккаунт, чтобы совершить покупку';
+    return;
+  }
+  if (session.role === 'admin') {
+    toast('Гарант не может покупать. Войдите как игрок.');
+    return;
+  }
+  const lot = products.find(function (p) { return p.id === lotId; });
+  if (!lot || lot.status === 'sold') {
+    toast('Этот лот уже продан');
+    return;
+  }
+
+  const orderId = 'ord_' + Date.now() + '_' + rnd(100, 999);
+  const order = {
+    id: orderId,
+    lotId: lotId,
+    lotName: lot.name,
+    lotGameId: lot.gameId,
+    lotSeller: lot.seller,
+    price: lot.price,
+    buyerLogin: session.login,
+    status: 'pending_payment',
+    createdAt: Date.now(),
+    sellerNotified: false,
+    buyerConfirmed: false
+  };
+
+  orders.push(order);
+  dbSet('orders/' + orderId, order);
+  addMessage(orderId, 'system', 'Покупатель создал заказ. Ожидается оплата.');
+  openDeal(orderId);
+}
+
+/* ============================================================
+   16. ОКНО СДЕЛКИ
+   ============================================================ */
+function subscribeChat(orderId) {
+  if (chatOrderId === orderId && chatRef) return;
+  unsubscribeChat();
+  chatOrderId = orderId;
+  chatRef = db.ref('messages/' + orderId);
+  chatCallback = chatRef.on('value', function (snap) {
+    const val = snap.val() || {};
+    const arr = Object.keys(val).map(function (k) {
+      const m = val[k] || {};
+      return { key: k, from: m.from, text: m.text, time: m.time || 0 };
+    }).sort(function (a, b) { return a.time - b.time; });
+    messages[orderId] = arr;
+    if (currentDealOrderId === orderId) renderChat();
+  }, function (err) {
+    console.error('Chat listener error', err);
+  });
+}
+
+function unsubscribeChat() {
+  if (chatRef && chatCallback) {
+    chatRef.off('value', chatCallback);
+  }
+  chatRef = null;
+  chatCallback = null;
+  chatOrderId = null;
+}
+
+function openDeal(orderId) {
+  const order = orders.find(function (o) { return o.id === orderId; });
+  if (!order) return;
+  currentDealOrderId = orderId;
+  subscribeChat(orderId);
+  renderDealContent();
+  openModal('dealModal');
+}
+
+function currentChatRole(order) {
+  if (!session) return 'buyer';
+  if (session.role === 'admin') return 'admin';
+  if (session.login === order.lotSeller) return 'seller';
+  return 'buyer';
+}
+
+function renderDealContent() {
+  const order = getCurrentOrder();
+  if (!order) return;
+
+  document.getElementById('dealOrderId').textContent = '#' + order.id.replace('ord_', '');
+  document.getElementById('dealSubtitle').textContent =
+    'Покупатель: ' + order.buyerLogin + ' · Продавец: ' + order.lotSeller + ' · Гарант: ' + SITE_CONFIG.admin.login;
+
+  document.getElementById('dealLotName').textContent = order.lotName;
+
+  const lot = products.find(function (p) { return p.id === order.lotId; });
+  document.getElementById('dealLotDesc').textContent = lot ? (lot.desc || '') : 'Лот удалён';
+
+  document.getElementById('dealPrice').textContent = fmtPrice(order.price);
+
+  const role = session ? session.role : 'user';
+  const statusEl = document.getElementById('dealStatus');
+  statusEl.textContent = getStatusLabel(order.status, role);
+  statusEl.className = 'status-' + order.status;
+
+  document.getElementById('payCard').textContent = paymentConfig.card;
+  document.getElementById('payBank').textContent = paymentConfig.bank;
+  document.getElementById('payPhone').textContent = paymentConfig.phone;
+
+  const isAdmin = !!(session && session.role === 'admin');
+  const isBuyer = !!(session && session.login === order.buyerLogin);
+  const isSeller = !!(session && session.login === order.lotSeller);
+
+  const paymentBlock = document.getElementById('paymentBlock');
+  const paidBtn = document.getElementById('paidBtn');
+  const adminActions = document.getElementById('adminDealActions');
+  const confirmHoldBtn = document.getElementById('confirmHoldBtn');
+  const confirmBtn = document.getElementById('confirmDealBtn');
+  const cancelBtn = document.getElementById('cancelDealBtn');
+  const buyerActions = document.getElementById('buyerActions');
+  const buyerConfirmBtn = document.getElementById('buyerConfirmBtn');
+  const secretBlock = document.getElementById('adminSecretBlock');
+  const holdBanner = document.getElementById('dealHoldBanner');
+
+  /* --- платёжный блок --- */
+  if (isBuyer) {
+    paymentBlock.style.display = (order.status === 'pending_payment' || order.status === 'paid') ? 'block' : 'none';
+    paidBtn.style.display = (order.status === 'pending_payment') ? 'block' : 'none';
+  } else {
+    paymentBlock.style.display = 'none';
+  }
+
+  /* --- подтверждение получения покупателем --- */
+  if (isBuyer && order.status === 'paid_hold') {
+    buyerActions.style.display = 'block';
+    buyerConfirmBtn.style.display = 'block';
+  } else {
+    buyerActions.style.display = 'none';
+    buyerConfirmBtn.style.display = 'none';
+  }
+
+  /* --- админ-действия --- */
+  if (isAdmin) {
+    adminActions.style.display = 'block';
+    confirmHoldBtn.style.display = (order.status === 'pending_payment' || order.status === 'paid') ? 'flex' : 'none';
+    confirmBtn.style.display = (order.status === 'paid_hold' || order.status === 'confirmed') ? 'flex' : 'none';
+    cancelBtn.style.display = (order.status === 'pending_payment' || order.status === 'paid' || order.status === 'paid_hold') ? 'flex' : 'none';
+  } else {
+    adminActions.style.display = 'none';
+  }
+
+  /* --- секретные данные --- */
+  if (isAdmin || isSeller) {
+    secretBlock.style.display = 'block';
+    document.getElementById('adminSecretContent').textContent =
+      lot && lot.secret ? lot.secret : 'Данные аккаунта не указаны';
+  } else {
+    secretBlock.style.display = 'none';
+  }
+
+  /* --- баннер холда --- */
+  if (order.status === 'paid_hold' && isSeller) {
+    holdBanner.style.display = 'block';
+    holdBanner.className = 'hold-banner';
+    holdBanner.textContent = '⏳ Деньги зачислены (' + fmtPrice(order.price) +
+      ') — ждём подтверждения покупателя. Передайте данные в чат!';
+  } else if (order.status === 'paid_hold' && isBuyer) {
+    holdBanner.style.display = 'block';
+    holdBanner.className = 'hold-banner buyer';
+    holdBanner.textContent = '⏳ Деньги в холде. Проверьте данные аккаунта в чате и нажмите «Подтвердить получение товара».';
+  } else {
+    holdBanner.style.display = 'none';
+  }
+
+  renderChat();
+}
+
+function renderChat() {
+  const container = document.getElementById('chatMessages');
+  const order = getCurrentOrder();
+  if (!order) return;
+
+  const msgs = getMessages(order.id);
+  if (msgs.length === 0) {
+    container.innerHTML = '<div class="chat-empty">Сообщений пока нет. Напишите первым!</div>';
+    return;
+  }
+
+  const myRole = currentChatRole(order);
+  container.innerHTML = msgs.map(function (m) {
+    if (m.from === 'system') {
+      return '<div class="chat-msg system">' + escapeHtml(m.text) +
+        '<div class="chat-time">' + fmtTime(m.time) + '</div></div>';
+    }
+    const cls = (m.from === myRole) ? 'mine' : 'other';
+    return '<div class="chat-msg ' + cls + '">' + escapeHtml(m.text) +
+      '<div class="chat-time">' + fmtTime(m.time) + '</div></div>';
+  }).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+function addMessage(orderId, from, text) {
+  const msg = { from: from, text: text, time: Date.now() };
+  if (!messages[orderId]) messages[orderId] = [];
+  messages[orderId].push(msg);
+
+  db.ref('messages/' + orderId).push(msg).catch(function (e) {
+    console.error('Message push error', e);
+  });
+
+  if (currentDealOrderId === orderId) renderChat();
+}
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  const order = getCurrentOrder();
+  if (!text || !order) return;
+  if (!session) { toast('Войдите, чтобы писать в чат'); return; }
+
+  const role = currentChatRole(order);
+  addMessage(order.id, role, text);
+  input.value = '';
+  renderChat();
+}
+
+/* ============================================================
+   17. СТАТУСНЫЕ ПЕРЕХОДЫ СДЕЛКИ
+   ============================================================ */
+function handlePaid() {
+  const order = getCurrentOrder();
+  if (!order || order.status !== 'pending_payment') return;
+  order.status = 'paid';
+  dbUpdate('orders/' + order.id, { status: 'paid' });
+  addMessage(order.id, 'system', 'Покупатель нажал «Я оплатил». Гарант проверяет поступление средств.');
+  renderDealContent();
+  refreshAdminIfOpen();
+  toast('Отправлено. Гарант проверит оплату.');
+}
+
+function handleHold(orderId) {
+  const order = orders.find(function (o) { return o.id === orderId; });
+  if (!order) return;
+  if (order.status !== 'pending_payment' && order.status !== 'paid') return;
+
+  order.status = 'paid_hold';
+  order.sellerNotified = false;
+  dbUpdate('orders/' + order.id, { status: 'paid_hold', sellerNotified: false });
+
+  addMessage(order.id, 'system',
+    '💰 Гарант подтвердил зачисление средств. Деньги в холде: ' + fmtPrice(order.price) +
+    '. Продавец, передайте данные аккаунта в чат сделки.');
+
+  refreshAll();
+  toast('✅ Зачисление подтверждено — средства в холде');
+
+  if (session && session.login === order.lotSeller) {
+    checkSellerHoldNotifications();
+  }
+}
+
+function handleFinish(orderId) {
+  const order = orders.find(function (o) { return o.id === orderId; });
+  if (!order) return;
+  if (order.status !== 'paid_hold' && order.status !== 'confirmed') return;
+
+  order.status = 'completed';
+  dbUpdate('orders/' + order.id, { status: 'completed' });
+
+  const lot = products.find(function (p) { return p.id === order.lotId; });
+  if (lot) {
+    lot.status = 'sold';
+    dbSet('lots/' + lot.id + '/status', 'sold');
+  }
+
+  addMessage(order.id, 'system',
+    '✅ Гарант завершил сделку. Холд снят, средства выплачены продавцу ' + order.lotSeller + '. Лот снят с витрины.');
+
+  refreshAll();
+  toast('✅ Сделка завершена, средства выплачены');
+}
+
+function handleCancelOrder(orderId) {
+  const order = orders.find(function (o) { return o.id === orderId; });
+  if (!order) return;
+  if (order.status === 'completed' || order.status === 'cancelled') return;
+
+  order.status = 'cancelled';
+  dbUpdate('orders/' + order.id, { status: 'cancelled' });
+  addMessage(order.id, 'system', 'Заказ отменён гарантом. Средства возвращаются покупателю.');
+  refreshAll();
+  toast('Заказ отменён');
+}
+
+function handleBuyerConfirm() {
+  const order = getCurrentOrder();
+  if (!order || order.status !== 'paid_hold') return;
+
+  order.status = 'confirmed';
+  order.buyerConfirmed = true;
+  dbUpdate('orders/' + order.id, { status: 'confirmed', buyerConfirmed: true });
+  addMessage(order.id, 'system', 'Покупатель подтвердил получение данных аккаунта. Ожидается выплата продавцу.');
+  refreshAll();
+  toast('Спасибо! Ожидайте подтверждения выплаты.');
+}
+
+/* ============================================================
+   18. ПЕРЕРИСОВКА
+   ============================================================ */
+function refreshAdminIfOpen() {
+  if (document.getElementById('adminModal').classList.contains('active')) {
+    renderAdminOrders();
+  }
+}
+
+function refreshAll() {
+  renderGameTabs();
+  renderProducts();
+  if (document.getElementById('adminModal').classList.contains('active')) {
+    renderAdminOrders();
+    renderAdminProducts();
+  }
+  if (document.getElementById('profileModal').classList.contains('active')) {
+    renderProfileOrders();
+    renderProfileSales();
+    renderProfileLots();
+  }
+  if (document.getElementById('dealModal').classList.contains('active') && currentDealOrderId) {
+    renderDealContent();
+  }
+  checkSellerHoldNotifications();
+}
+
+/* ============================================================
+   19. ПРОФИЛЬ
+   ============================================================ */
+function openProfile() {
+  if (!session) return;
+  document.getElementById('profileLogin').textContent = session.login;
+  renderProfileOrders();
+  renderProfileSales();
+  renderProfileLots();
+  openModal('profileModal');
+}
+
+function switchProfileTab(name) {
+  document.querySelectorAll('[data-ptab]').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.ptab === name);
+  });
+  ['orders', 'sales', 'lots'].forEach(function (t) {
+    document.getElementById('ptab-' + t).classList.toggle('active', t === name);
+  });
+}
+
+function renderProfileOrders() {
+  const container = document.getElementById('profileOrders');
+  if (!session) return;
+
+  const myOrders = orders
+    .filter(function (o) { return o.buyerLogin === session.login; })
+    .sort(function (a, b) { return b.createdAt - a.createdAt; });
+
+  if (myOrders.length === 0) {
+    container.innerHTML = '<div class="empty-state">У вас пока нет покупок</div>';
+    return;
+  }
+
+  container.innerHTML = myOrders.map(function (o) {
+    const game = getGameById(o.lotGameId);
+    return '<div class="order-card" data-order="' + o.id + '">' +
+      '<div class="order-card-top">' +
+        '<span class="order-id">#' + o.id.replace('ord_', '') + '</span>' +
+        '<span class="order-status status-' + o.status + '">' + getStatusLabel(o.status, 'user') + '</span>' +
+      '</div>' +
+      '<div class="order-lot">' + escapeHtml(o.lotName) + '</div>' +
+      '<div class="order-game">' + (game ? game.icon + ' ' + escapeHtml(game.name) : '') +
+        ' · 👤 ' + escapeHtml(o.lotSeller) + '</div>' +
+      '<div class="order-price">' + fmtPrice(o.price) + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderProfileSales() {
+  const container = document.getElementById('profileSales');
+  if (!session) return;
+
+  const mySales = orders
+    .filter(function (o) { return o.lotSeller === session.login; })
+    .sort(function (a, b) { return b.createdAt - a.createdAt; });
+
+  if (mySales.length === 0) {
+    container.innerHTML = '<div class="empty-state">У вас пока нет продаж</div>';
+    return;
+  }
+
+  container.innerHTML = mySales.map(function (o) {
+    const game = getGameById(o.lotGameId);
+    return '<div class="order-card" data-order="' + o.id + '">' +
+      '<div class="order-card-top">' +
+        '<span class="order-id">#' + o.id.replace('ord_', '') + ' · ' + escapeHtml(o.buyerLogin) + '</span>' +
+        '<span class="order-status status-' + o.status + '">' + getStatusLabel(o.status, 'user') + '</span>' +
+      '</div>' +
+      '<div class="order-lot">' + escapeHtml(o.lotName) + '</div>' +
+      '<div class="order-game">' + (game ? game.icon + ' ' + escapeHtml(game.name) : '') + '</div>' +
+      '<div class="order-price">' + fmtPrice(o.price) + '</div>' +
+      (o.status === 'paid_hold'
+        ? '<div class="order-actions"><button class="btn btn-success btn-sm" data-open-deal="' + o.id + '">⏳ Деньги в холде — открыть сделку</button></div>'
+        : '') +
+    '</div>';
+  }).join('');
+}
+
+function renderProfileLots() {
+  const container = document.getElementById('profileLots');
+  if (!session) return;
+
+  const myLots = products
+    .filter(function (p) { return p.seller === session.login; })
+    .sort(function (a, b) { return (b.id > a.id) ? 1 : -1; });
+
+  if (myLots.length === 0) {
+    container.innerHTML = '<div class="empty-state">Вы ещё не выставили ни одного лота. Комиссия на первую продажу — 0% 🔥</div>';
+    return;
+  }
+
+  container.innerHTML = myLots.map(function (p) {
+    const game = getGameById(p.gameId);
+    return '<div class="admin-product-row">' +
+      '<div class="admin-product-info">' +
+        '<div class="admin-product-name">' + escapeHtml(p.name) + '</div>' +
+        '<div class="admin-product-price">' + fmtPrice(p.price) + ' · ' +
+          (p.status === 'sold' ? '🔴 Продано' : '🟢 В продаже') + '</div>' +
+        '<div class="admin-product-seller">' + (game ? game.icon + ' ' + escapeHtml(game.name) : '') + '</div>' +
+      '</div>' +
+      '<div class="admin-product-actions">' +
+        '<button class="icon-btn" data-own-secret="' + p.id + '" title="Показать данные">🔐</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ============================================================
+   20. ПРОДАТЬ ЛОТ
+   ============================================================ */
+function populateSellGames() {
+  const sel = document.getElementById('sellGame');
+  if (!sel) return;
+  sel.innerHTML = GAMES.map(function (g) {
+    return '<option value="' + g.id + '">' + g.icon + ' ' + escapeHtml(g.name) + '</option>';
+  }).join('');
+}
+
+function handleSell() {
+  if (!session) {
+    openLoginModal('login');
+    document.getElementById('loginError').textContent = 'Войдите, чтобы выставить лот';
+    return;
+  }
+  resetSellForm();
+  openModal('sellModal');
+}
+
+function resetSellForm() {
+  const gameSel = document.getElementById('sellGame');
+  gameSel.value = state.currentGame;
+  document.getElementById('sellName').value = '';
+  document.getElementById('sellDesc').value = '';
+  document.getElementById('sellSecret').value = '';
+  document.getElementById('sellPrice').value = '';
+
+  const hint = document.getElementById('sellCommissionHint');
+  if (session && session.role === 'user') {
+    const mine = products.filter(function (p) { return p.seller === session.login; }).length;
+    hint.textContent = mine === 0
+      ? '🔥 Комиссия для вас: 0% — первая продажа'
+      : 'Комиссия биржи для вас: 5% (первая продажа уже использована)';
+  } else {
+    hint.textContent = '';
+  }
+}
+
+function submitSell() {
+  if (!session) return;
+
+  const gameId = document.getElementById('sellGame').value;
+  const name = document.getElementById('sellName').value.trim();
+  const desc = document.getElementById('sellDesc').value.trim();
+  const secret = document.getElementById('sellSecret').value.trim();
+  const price = parseInt(document.getElementById('sellPrice').value, 10) || 0;
+
+  if (!name || !desc || !secret || !price) {
+    toast('Заполните все поля');
+    return;
+  }
+
+  const prevCount = products.filter(function (p) { return p.seller === session.login; }).length;
+
+  const lot = {
+    id: 'user_' + Date.now() + '_' + rnd(100, 999),
+    gameId: gameId,
+    name: name,
+    desc: desc,
+    attr: 0,
+    attrLabel: '',
+    price: price,
+    seller: session.login,
+    status: 'active',
+    secret: secret,
+    isUserLot: true
+  };
+
+  products.push(lot);
+  dbSet('lots/' + lot.id, lot);
+  closeModal('sellModal');
+
+  if (prevCount === 0) {
+    toast('✅ Лот опубликован! Комиссия для вас: 0% — первая продажа');
+  } else {
+    toast('✅ Лот опубликован!');
+  }
+
+  state.currentGame = gameId;
+  state.currentCount = 30;
+  refreshAll();
+}
+
+/* ============================================================
+   21. АДМИН-ПАНЕЛЬ
+   ============================================================ */
+function populateAdminGameFilter() {
+  const sel = document.getElementById('adminGameFilter');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">Все игры</option>' + GAMES.map(function (g) {
+    return '<option value="' + g.id + '">' + g.icon + ' ' + escapeHtml(g.name) + '</option>';
+  }).join('');
+  sel.value = state.adminGameFilter;
+}
+
+function openAdminPanel() {
+  if (!session || session.role !== 'admin') return;
+  document.getElementById('cfgCard').value = paymentConfig.card;
+  document.getElementById('cfgBank').value = paymentConfig.bank;
+  document.getElementById('cfgPhone').value = paymentConfig.phone;
+  populateAdminGameFilter();
+  renderAdminOrders();
+  renderAdminProducts();
+  openModal('adminModal');
+}
+
+function switchAdminTab(name) {
+  document.querySelectorAll('[data-atab]').forEach(function (b) {
+    b.classList.toggle('active', b.dataset.atab === name);
+  });
+  ['orders', 'products', 'payment'].forEach(function (t) {
+    document.getElementById('atab-' + t).classList.toggle('active', t === name);
+  });
+}
+
+function adminOrderActionsHtml(o) {
+  let html = '';
+
+  if (o.status === 'pending_payment' || o.status === 'paid') {
+    html += '<button class="btn btn-success btn-sm" data-hold="' + o.id + '">💰 Подтвердить зачисление денег (в холд)</button>';
+  }
+  if (o.status === 'paid_hold' || o.status === 'confirmed') {
+    html += '<button class="btn btn-success btn-sm" data-finish="' + o.id + '">✅ Завершить сделку (Выплатить продавцу)</button>';
+  }
+  if (o.status === 'pending_payment' || o.status === 'paid' || o.status === 'paid_hold') {
+    html += '<button class="btn btn-danger btn-sm" data-cancel-order="' + o.id + '">Отменить заказ</button>';
+  }
+
+  return html ? '<div class="order-actions">' + html + '</div>' : '';
+}
+
+function renderAdminOrders() {
+  const container = document.getElementById('adminOrdersList');
+  const sorted = orders.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+
+  if (sorted.length === 0) {
+    container.innerHTML = '<div class="empty-state">Заказов пока нет</div>';
+    return;
+  }
+
+  container.innerHTML = sorted.map(function (o) {
+    const game = getGameById(o.lotGameId);
+    return '<div class="order-card" data-order="' + o.id + '">' +
+      '<div class="order-card-top">' +
+        '<span class="order-id">#' + o.id.replace('ord_', '') + ' · ' + escapeHtml(o.buyerLogin) + '</span>' +
+        '<span class="order-status status-' + o.status + '">' + getStatusLabel(o.status, 'admin') + '</span>' +
+      '</div>' +
+      '<div class="order-lot">' + escapeHtml(o.lotName) + '</div>' +
+      '<div class="order-game">' + (game ? game.icon + ' ' + escapeHtml(game.name) : '') +
+        ' · 👤 продавец: ' + escapeHtml(o.lotSeller) + '</div>' +
+      '<div class="order-price">' + fmtPrice(o.price) + '</div>' +
+      adminOrderActionsHtml(o) +
+    '</div>';
+  }).join('');
+}
+
+function renderAdminProducts() {
+  const container = document.getElementById('adminProductsList');
+  const gameFilter = state.adminGameFilter;
+
+  let list = products.slice();
+  if (gameFilter) {
+    list = list.filter(function (p) { return p.gameId === gameFilter; });
+  }
+
+  const total = list.length;
+  const shown = list.slice(0, state.adminProductsShown);
+
+  if (shown.length === 0) {
+    container.innerHTML = '<div class="empty-state">Лотов нет</div>';
+    document.getElementById('adminLoadMoreBtn').style.display = 'none';
+    return;
+  }
+
+  container.innerHTML = shown.map(function (p) {
+    const game = getGameById(p.gameId);
+    return '<div class="admin-product-row">' +
+      '<div class="admin-product-info">' +
+        '<div class="admin-product-name">' + escapeHtml(p.name) + '</div>' +
+        '<div class="admin-product-price">' + fmtPrice(p.price) + ' · ' +
+          (p.status === 'sold' ? '🔴 Продано' : '🟢 В продаже') + '</div>' +
+        '<div class="admin-product-seller">' + (game ? game.icon + ' ' + escapeHtml(game.name) : '') +
+          ' · 👤 ' + escapeHtml(p.seller) + '</div>' +
+      '</div>' +
+      '<div class="admin-product-actions">' +
+        '<button class="icon-btn" data-secret="' + p.id + '" title="Показать данные">🔐</button>' +
+        '<button class="icon-btn" data-edit="' + p.id + '" title="Редактировать">✏️</button>' +
+        '<button class="icon-btn danger" data-delete="' + p.id + '" title="Удалить">🗑️</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  const loadMoreBtn = document.getElementById('adminLoadMoreBtn');
+  loadMoreBtn.style.display = (total > state.adminProductsShown) ? 'inline-flex' : 'none';
+}
+
+function openProductModal(productId) {
+  const title = document.getElementById('productModalTitle');
+  const gameSelect = document.getElementById('productGame');
+  gameSelect.innerHTML = GAMES.map(function (g) {
+    return '<option value="' + g.id + '">' + g.icon + ' ' + escapeHtml(g.name) + '</option>';
+  }).join('');
+
+  if (productId) {
+    const p = products.find(function (x) { return x.id === productId; });
+    if (!p) return;
+    title.textContent = 'Редактировать лот';
+    document.getElementById('productEditId').value = p.id;
+    document.getElementById('productGame').value = p.gameId;
+    document.getElementById('productName').value = p.name;
+    document.getElementById('productDesc').value = p.desc || '';
+    document.getElementById('productSecret').value = p.secret || '';
+    document.getElementById('productPrice').value = p.price;
+    document.getElementById('productStatus').value = p.status;
+  } else {
+    title.textContent = 'Новый лот';
+    document.getElementById('productEditId').value = '';
+    document.getElementById('productGame').value = state.currentGame;
+    document.getElementById('productName').value = '';
+    document.getElementById('productDesc').value = '';
+    document.getElementById('productSecret').value = '';
+    document.getElementById('productPrice').value = '';
+    document.getElementById('productStatus').value = 'active';
+  }
+  openModal('productModal');
+}
+
+function saveProduct() {
+  const id = document.getElementById('productEditId').value;
+  const gameId = document.getElementById('productGame').value;
+  const name = document.getElementById('productName').value.trim();
+  const desc = document.getElementById('productDesc').value.trim();
+  const secret = document.getElementById('productSecret').value.trim();
+  const price = parseInt(document.getElementById('productPrice').value, 10) || 0;
+  const status = document.getElementById('productStatus').value;
+
+  if (!name || !price) {
+    toast('Заполните название и цену');
+    return;
+  }
+
+  if (id) {
+    const p = products.find(function (x) { return x.id === id; });
+    if (p) {
+      p.gameId = gameId;
+      p.name = name;
+      p.desc = desc;
+      p.secret = secret;
+      p.price = price;
+      p.status = status;
+      dbUpdate('lots/' + id, {
+        gameId: gameId,
+        name: name,
+        desc: desc,
+        secret: secret,
+        price: price,
+        status: status
+      });
+    }
+  } else {
+    const newLot = {
+      id: 'adm_' + Date.now() + '_' + rnd(100, 999),
+      gameId: gameId,
+      name: name,
+      desc: desc,
+      attr: 0,
+      attrLabel: '',
+      price: price,
+      seller: pickSeller(),
+      status: status,
+      secret: secret
+    };
+    products.push(newLot);
+    dbSet('lots/' + newLot.id, newLot);
+  }
+
+  closeModal('productModal');
+  refreshAll();
+  renderAdminProducts();
+  toast('Лот сохранён');
+}
+
+function deleteProduct(id) {
+  if (!confirm('Удалить этот лот?')) return;
+  const idx = products.findIndex(function (p) { return p.id === id; });
+  if (idx !== -1) products.splice(idx, 1);
+  dbRemove('lots/' + id);
+  refreshAll();
+  renderAdminProducts();
+  toast('Лот удалён');
+}
+
+function savePaymentConfig() {
+  const newCfg = {
+    card: document.getElementById('cfgCard').value.trim(),
+    bank: document.getElementById('cfgBank').value.trim(),
+    phone: document.getElementById('cfgPhone').value.trim()
+  };
+  paymentConfig = newCfg;
+  dbSet('settings/payment', newCfg);
+  const savedEl = document.getElementById('paymentSaved');
+  savedEl.style.display = 'block';
+  setTimeout(function () { savedEl.style.display = 'none'; }, 2200);
+  toast('Реквизиты обновлены');
+}
+
+/* ============================================================
+   22. ПРОФИЛЬ ПРОДАВЦА
+   ============================================================ */
+function openSellerProfile(sellerName) {
+  const seller = SELLERS_DB[sellerName];
+
+  document.getElementById('sellerAvatar').textContent = sellerName.charAt(0).toUpperCase();
+  document.getElementById('sellerName').textContent = sellerName;
+
+  if (seller) {
+    document.getElementById('sellerRating').textContent = '⭐ ' + seller.rating;
+    document.getElementById('sellerOnline').textContent = seller.online ? '🟢 Онлайн' : '⚫ Оффлайн';
+    document.getElementById('sellerSince').textContent = 'С нами с ' + seller.since;
+    document.getElementById('sellerReviews').innerHTML = seller.reviews.map(function (r) {
+      return '<div class="review">' +
+        '<div class="review-stars">⭐⭐⭐⭐⭐</div>' +
+        '<div class="review-text">' + escapeHtml(r) + '</div>' +
+      '</div>';
+    }).join('');
+  } else {
+    document.getElementById('sellerRating').textContent = '⭐ Новый продавец';
+    document.getElementById('sellerOnline').textContent = '🟢 Онлайн';
+    document.getElementById('sellerSince').textContent = 'Недавно с нами';
+    document.getElementById('sellerReviews').innerHTML = '<div class="chat-empty">Отзывов пока нет</div>';
+  }
+  openModal('sellerModal');
+}
+
+/* ============================================================
+   23. SECRET MODAL
+   ============================================================ */
+function showSecret(text) {
+  document.getElementById('secretContent').textContent = text || 'Данные не указаны';
+  openModal('secretModal');
+}
+
+/* ============================================================
+   24. INFO MODAL
+   ============================================================ */
+function showInfo(type) {
+  const title = document.getElementById('infoTitle');
+  const content = document.getElementById('infoContent');
+
+  if (type === 'rules') {
+    title.textContent = 'Правила биржи LootPay';
+    content.innerHTML =
+      '<p style="margin-bottom:10px"><b>1.</b> Все сделки проходят через гаранта LootPay. Покупатель оплачивает лот по реквизитам, указанным в сделке.</p>' +
+      '<p style="margin-bottom:10px"><b>2.</b> После подтверждения оплаты гарант переводит средства в холд и уведомляет продавца.</p>' +
+      '<p style="margin-bottom:10px"><b>3.</b> Продавец передаёт данные аккаунта через чат сделки. Покупатель проверяет и подтверждает получение.</p>' +
+      '<p style="margin-bottom:10px"><b>4.</b> Только после подтверждения покупателем гарант выплачивает средства продавцу и снимает лот с витрины.</p>' +
+      '<p style="margin-bottom:10px"><b>5.</b> Запрещено передавать данные аккаунта вне сделки и пытаться обмануть гаранта.</p>' +
+      '<p><b>6.</b> Первая продажа для нового пользователя проходит без комиссии (0%).</p>';
+  } else {
+    title.textContent = 'Как работает гарант';
+    content.innerHTML =
+      '<p style="margin-bottom:10px"><b>Шаг 1.</b> Покупатель выбирает лот и нажимает «Купить». Создаётся заказ.</p>' +
+      '<p style="margin-bottom:10px"><b>Шаг 2.</b> Покупатель переводит сумму по реквизитам гаранта и нажимает «Я оплатил».</p>' +
+      '<p style="margin-bottom:10px"><b>Шаг 3.</b> Гарант проверяет поступление средств и подтверждает зачисление в холд.</p>' +
+      '<p style="margin-bottom:10px"><b>Шаг 4.</b> Продавец получает уведомление ⏳ и передаёт данные аккаунта в чат сделки.</p>' +
+      '<p style="margin-bottom:10px"><b>Шаг 5.</b> Покупатель проверяет аккаунт и нажимает «Подтвердить получение товара».</p>' +
+      '<p><b>Шаг 6.</b> Гарант завершает сделку, выплачивает деньги продавцу, лот снимается с витрины.</p>';
+  }
+  openModal('infoModal');
+}
+
+/* ============================================================
+   25. КОПИРОВАНИЕ
+   ============================================================ */
+function fallbackCopy(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('Скопировано');
+  } catch (e) {
+    toast('Не удалось скопировать');
+  }
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () {
+      toast('Скопировано');
+    }, function () {
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+/* ============================================================
+   26. СИДИНГ FIREBASE
+   ============================================================ */
+function seedLots() {
+  const obj = {};
+  GAMES.forEach(function (g) {
+    const gen = GAME_GENERATORS[g.id];
+    if (typeof gen !== 'function') return;
+    gen().forEach(function (p) { obj[p.id] = p; });
+  });
+
+  return db.ref('lots').set(obj).catch(function (err) {
+    console.error('Seed lots error', err);
+    seededLots = false;
+    toast('Не удалось загрузить стартовые лоты');
+  });
+}
+
+/* ============================================================
+   27. ПОДПИСКИ FIREBASE
+   ============================================================ */
+function startFirebaseListeners() {
+  /* --- Лоты --- */
+  db.ref('lots').on('value', function (snap) {
+    const val = snap.val();
+    const keys = val ? Object.keys(val) : [];
+
+    if (!keys.length) {
+      if (!seededLots) {
+        seededLots = true;
+        seedLots();
+      }
+      lotsLoaded = false;
+      products = [];
+      refreshAll();
+      return;
+    }
+
+    lotsLoaded = true;
+    products = keys.map(function (k) {
+      const p = Object.assign({}, val[k]);
+      p.id = k;
+      return p;
+    });
+    refreshAll();
+  }, function (err) {
+    console.error('Lots listener error', err);
+    lotsLoaded = true;
+    refreshAll();
+    toast('Ошибка загрузки лотов из Firebase');
+  });
+
+  /* --- Заказы --- */
+  db.ref('orders').on('value', function (snap) {
+    const val = snap.val() || {};
+    orders = Object.keys(val).map(function (k) {
+      const o = Object.assign({}, val[k]);
+      o.id = k;
+      return o;
+    });
+    refreshAll();
+  }, function (err) {
+    console.error('Orders listener error', err);
+    toast('Ошибка загрузки заказов из Firebase');
+  });
+
+  /* --- Реквизиты --- */
+  db.ref('settings/payment').on('value', function (snap) {
+    const val = snap.val();
+    if (!val || !val.card) {
+      if (!seededPayment) {
+        seededPayment = true;
+        db.ref('settings/payment').set(SITE_CONFIG.payment).catch(function (e) {
+          console.error('Seed payment error', e);
+        });
+      }
+      return;
+    }
+    paymentConfig = {
+      card: val.card || '',
+      bank: val.bank || '',
+      phone: val.phone || ''
+    };
+    if (document.getElementById('dealModal').classList.contains('active') && currentDealOrderId) {
+      renderDealContent();
+    }
+  }, function (err) {
+    console.error('Payment listener error', err);
+  });
+}
+
+/* ============================================================
+   28. ИНИЦИАЛИЗАЦИЯ И СОБЫТИЯ
+   ============================================================ */
+function init() {
+  updateAuthButton();
+  populateSellGames();
+  populateAdminGameFilter();
+  renderGameTabs();
+  renderProducts();
+
+  /* ---------- HEADER ---------- */
+  document.getElementById('sellBtn').addEventListener('click', handleSell);
+
+  document.getElementById('authBtn').addEventListener('click', function () {
+    if (!session) {
+      openLoginModal('login');
+    } else if (session.role === 'admin') {
+      openAdminPanel();
+    } else {
+      openProfile();
+    }
+  });
+
+  document.getElementById('sellerAlertClose').addEventListener('click', hideSellerAlert);
+
+  /* ---------- ВИТРИНА ---------- */
+  document.getElementById('gameTabs').addEventListener('click', function (e) {
+    const tab = e.target.closest('[data-game]');
+    if (!tab) return;
+    state.currentGame = tab.dataset.game;
+    state.currentCount = 30;
+    renderGameTabs();
+    renderProducts();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', function (e) {
+    state.searchQuery = e.target.value;
+    state.currentCount = 30;
+    renderProducts();
+  });
+
+  document.getElementById('sortSelect').addEventListener('change', function (e) {
+    state.sortMode = e.target.value;
+    renderProducts();
+  });
+
+  document.getElementById('loadMoreBtn').addEventListener('click', function () {
+    state.currentCount += 30;
+    renderProducts();
+  });
+
+  document.getElementById('productsGrid').addEventListener('click', function (e) {
+    const buyBtn = e.target.closest('[data-buy]');
+    if (buyBtn) {
+      handleBuy(buyBtn.dataset.buy);
+      return;
+    }
+    const sellerBtn = e.target.closest('[data-seller]');
+    if (sellerBtn) {
+      openSellerProfile(sellerBtn.dataset.seller);
+    }
+  });
+
+  /* ---------- ЗАКРЫТИЕ МОДАЛОК ---------- */
+  document.querySelectorAll('.modal-close').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const id = btn.getAttribute('data-close');
+      if (id) closeModal(id);
+    });
+  });
+
+  document.querySelectorAll('.modal').forEach(function (m) {
+    m.addEventListener('click', function (e) {
+      if (e.target === m) closeModal(m.id);
+    });
+  });
+
+  /* ---------- ВХОД / РЕГИСТРАЦИЯ ---------- */
+  document.getElementById('loginTabs').addEventListener('click', function (e) {
+    const tab = e.target.closest('[data-ltab]');
+    if (tab) switchLoginTab(tab.dataset.ltab);
+  });
+
+  document.getElementById('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    handleLogin(
+      document.getElementById('loginInput').value,
+      document.getElementById('loginPassword').value
+    );
+  });
+
+  document.getElementById('registerForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    handleRegister(
+      document.getElementById('regLogin').value,
+      document.getElementById('regPassword').value
+    );
+  });
+
+  /* ---------- ПРОФИЛЬ ---------- */
+  document.getElementById('profileModal').addEventListener('click', function (e) {
+    const tab = e.target.closest('[data-ptab]');
+    if (tab) switchProfileTab(tab.dataset.ptab);
+  });
+
+  document.getElementById('profileOrders').addEventListener('click', function (e) {
+    const card = e.target.closest('.order-card[data-order]');
+    if (card) openDeal(card.dataset.order);
+  });
+
+  document.getElementById('profileSales').addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-open-deal]');
+    if (btn) {
+      openDeal(btn.dataset.openDeal);
+      return;
+    }
+    const card = e.target.closest('.order-card[data-order]');
+    if (card) openDeal(card.dataset.order);
+  });
+
+  document.getElementById('profileLots').addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-own-secret]');
+    if (!btn) return;
+    const p = products.find(function (x) { return x.id === btn.dataset.ownSecret; });
+    if (p) showSecret(p.secret || 'Данные не указаны');
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+  /* ---------- АДМИНКА ---------- */
+  document.getElementById('adminModal').addEventListener('click', function (e) {
+    const tab = e.target.closest('[data-atab]');
+    if (tab) switchAdminTab(tab.dataset.atab);
+  });
+
+  document.getElementById('adminLogoutBtn').addEventListener('click', handleLogout);
+
+  document.getElementById('adminOrdersList').addEventListener('click', function (e) {
+    const holdBtn = e.target.closest('[data-hold]');
+    if (holdBtn) {
+      handleHold(holdBtn.dataset.hold);
+      return;
+    }
+    const finishBtn = e.target.closest('[data-finish]');
+    if (finishBtn) {
+      handleFinish(finishBtn.dataset.finish);
+      return;
+    }
+    const cancelBtn = e.target.closest('[data-cancel-order]');
+    if (cancelBtn) {
+      handleCancelOrder(cancelBtn.dataset.cancelOrder);
+      return;
+    }
+    const card = e.target.closest('.order-card[data-order]');
+    if (card) openDeal(card.dataset.order);
+  });
+
+  document.getElementById('addProductBtn').addEventListener('click', function () {
+    openProductModal(null);
+  });
+
+  document.getElementById('adminGameFilter').addEventListener('change', function (e) {
+    state.adminGameFilter = e.target.value;
+    state.adminProductsShown = 50;
+    renderAdminProducts();
+  });
+
+  document.getElementById('adminLoadMoreBtn').addEventListener('click', function () {
+    state.adminProductsShown += 50;
+    renderAdminProducts();
+  });
+
+  document.getElementById('adminProductsList').addEventListener('click', function (e) {
+    const secretBtn = e.target.closest('[data-secret]');
+    if (secretBtn) {
+      const p = products.find(function (x) { return x.id === secretBtn.dataset.secret; });
+      if (p) showSecret(p.secret || 'Данные не указаны');
+      return;
+    }
+    const editBtn = e.target.closest('[data-edit]');
+    if (editBtn) {
+      openProductModal(editBtn.dataset.edit);
+      return;
+    }
+    const deleteBtn = e.target.closest('[data-delete]');
+    if (deleteBtn) {
+      deleteProduct(deleteBtn.dataset.delete);
+    }
+  });
+
+  document.getElementById('saveProductBtn').addEventListener('click', saveProduct);
+  document.getElementById('savePaymentBtn').addEventListener('click', savePaymentConfig);
+
+  /* ---------- СДЕЛКА ---------- */
+  document.getElementById('paidBtn').addEventListener('click', handlePaid);
+
+  document.getElementById('confirmHoldBtn').addEventListener('click', function () {
+    if (currentDealOrderId) handleHold(currentDealOrderId);
+  });
+
+  document.getElementById('confirmDealBtn').addEventListener('click', function () {
+    if (currentDealOrderId) handleFinish(currentDealOrderId);
+  });
+
+  document.getElementById('cancelDealBtn').addEventListener('click', function () {
+    if (currentDealOrderId) handleCancelOrder(currentDealOrderId);
+  });
+
+  document.getElementById('buyerConfirmBtn').addEventListener('click', handleBuyerConfirm);
+
+  document.getElementById('chatSend').addEventListener('click', sendChat);
+
+  document.getElementById('chatInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sendChat();
+    }
+  });
+
+  document.getElementById('dealModal').addEventListener('click', function (e) {
+    const copyBtn = e.target.closest('[data-copy]');
+    if (!copyBtn) return;
+    const el = document.getElementById(copyBtn.dataset.copy);
+    if (el) copyText(el.textContent);
+  });
+
+  /* ---------- ПРОДАЖА ---------- */
+  document.getElementById('submitSellBtn').addEventListener('click', submitSell);
+
+  /* ---------- ФУТЕР ---------- */
+  document.querySelectorAll('.footer-link').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      showInfo(btn.dataset.info);
+    });
+  });
+
+  /* ---------- FIREBASE ---------- */
+  startFirebaseListeners();
+}
+
+init();
+</script>
+</body>
+</html>
