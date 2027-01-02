@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LootPay — Маркетплейс игровых ценностей</title>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #0B0D12;
+  --bg-soft: #10131A;
+  --card: #141821;
+  --card-2: #1A1F2B;
+  --border: #232938;
+  --border-2: #2D3448;
+  --accent: #4F46E5;
+  --accent-2: #6366F1;
+  --accent-glow: rgba(79, 70, 229, 0.35);
+  --green: #10B981;
+  --green-hover: #059669;
+  --red: #EF4444;
+  --amber: #F59E0B;
+  --blue: #3B82F6;
+  --text: #FFFFFF;
+  --text-muted: #94A3B8;
+  --text-dim: #64748B;
+  --radius: 12px;
+  --radius-lg: 16px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 4px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100%;
+}
+body.modal-open { overflow: hidden; }
+button {
+  font-family: inherit; font-size: inherit; color: inherit;
+  border: none; background: none; cursor: pointer;
+  transition: all 0.15s ease;
+}
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+input, textarea, select {
+  font-family: inherit; font-size: inherit; color: var(--text);
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px; width: 100%; outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+textarea { resize: vertical; min-height: 80px; }
+select { cursor: pointer; }
+.hidden { display: none !important; }
+
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(11, 13, 18, 0.92);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 20px; flex-wrap: wrap;
+}
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--text);
+  flex-shrink: 0; cursor: pointer;
+}
+.logo-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), #8B5CF6);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 800; font-size: 18px;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+.logo-text { font-weight: 800; font-size: 18px; letter-spacing: -0.3px; }
+.logo-text span { color: var(--accent-2); }
+.search { flex: 1 1 240px; position: relative; min-width: 0; }
+.search i {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text-dim); width: 16px; height: 16px; pointer-events: none;
+}
+.search input { padding-left: 36px; background: var(--card); height: 40px; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.header-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px; height: 40px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; font-weight: 600; font-size: 13px;
+  white-space: nowrap; position: relative; color: var(--text);
+}
+.header-btn:hover { border-color: var(--border-2); background: var(--card-2); }
+.header-btn i { width: 16px; height: 16px; }
+.header-btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+.header-btn-primary:hover {
+  background: linear-gradient(135deg, var(--accent-2), #818CF8);
+  border-color: transparent;
+}
+.header-btn-profile { background: rgba(79, 70, 229, 0.15); border-color: rgba(79, 70, 229, 0.4); color: #C7D2FE; }
+.badge-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  background: var(--green); color: #fff;
+  border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 2px;
+}
+
+.container { max-width: 1400px; margin: 0 auto; padding: 24px 20px 40px; }
+.section-title { font-size: 20px; font-weight: 800; margin-bottom: 16px; letter-spacing: -0.3px; }
+
+.categories-section { margin-bottom: 28px; }
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+.category-card {
+  padding: 16px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  border: 2px solid transparent;
+  background-size: cover; background-position: center;
+  transition: all 0.2s ease;
+  min-height: 88px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+.category-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(11,13,18,0.7), rgba(11,13,18,0.4));
+  z-index: 0;
+}
+.category-card > * { position: relative; z-index: 1; }
+.category-card:hover { transform: translateY(-2px); }
+.category-card.active { border-color: var(--accent-2); box-shadow: 0 0 0 3px var(--accent-glow); }
+.category-card-icon { width: 22px; height: 22px; margin-bottom: 6px; color: #fff; opacity: 0.9; }
+.category-card-name { font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.7); margin-bottom: 2px; }
+.category-card-count { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.85); }
+
+.subcats-bar {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.subcat-btn {
+  padding: 7px 14px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-weight: 600; font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.subcat-btn:hover { color: var(--text); border-color: var(--border-2); }
+.subcat-btn.active {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+  box-shadow: 0 2px 8px var(--accent-glow);
+}
+
+.products-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.products-count { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+.product-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex; flex-direction: column;
+}
+.product-card:hover {
+  border-color: var(--border-2);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+}
+.product-banner {
+  position: relative; height: 100px; padding: 12px;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.product-banner::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(11,13,18,0.55), rgba(11,13,18,0.25));
+  z-index: 0;
+}
+.product-banner > * { position: relative; z-index: 1; }
+.product-game { font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+.product-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  align-self: flex-start; padding: 4px 8px;
+  background: rgba(16, 185, 129, 0.9); color: #fff;
+  border-radius: 6px; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.product-badge i { width: 12px; height: 12px; }
+.product-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.product-title {
+  font-size: 14px; font-weight: 700; color: var(--text);
+  line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; min-height: 38px;
+}
+.product-seller { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.seller-avatar {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #8B5CF6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 11px; color: #fff; flex-shrink: 0;
+}
+.seller-name {
+  font-weight: 600; color: var(--text-muted); flex: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  cursor: pointer; padding: 2px 0;
+}
+.seller-name:hover { color: var(--accent-2); text-decoration: underline; }
+.seller-rating { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--amber); flex-shrink: 0; }
+.seller-rating i { width: 12px; height: 12px; fill: var(--amber); }
+.product-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; }
+.product-price { font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+.product-subcat {
+  font-size: 10px; font-weight: 700; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: 0.4px;
+  padding: 3px 8px; background: var(--card-2); border-radius: 6px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100px;
+}
+
+.empty-state { grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--text-muted); }
+.empty-state i { width: 48px; height: 48px; margin-bottom: 12px; color: var(--text-dim); }
+.empty-state p { font-size: 15px; font-weight: 600; }
+
+.load-more-wrap { display: flex; justify-content: center; margin-top: 24px; }
+
+.footer {
+  background: var(--bg-soft);
+  border-top: 1px solid var(--border);
+  padding: 48px 20px 40px;
+  margin-top: 40px;
+}
+.footer-inner { max-width: 1400px; margin: 0 auto; }
+.footer-title { font-size: 24px; font-weight: 800; text-align: center; margin-bottom: 12px; letter-spacing: -0.4px; }
+.footer-subtitle { text-align: center; color: var(--text-muted); margin-bottom: 32px; font-size: 14px; }
+.footer-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px; margin-bottom: 40px;
+}
+.stat-card {
+  padding: 22px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 8px;
+  position: relative; overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #8B5CF6);
+}
+.stat-icon { width: 32px; height: 32px; color: var(--accent-2); margin-bottom: 4px; }
+.stat-number { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; line-height: 1.1; }
+.stat-label { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+
+.footer-reviews-title {
+  font-size: 12px; font-weight: 800;
+  margin-bottom: 16px; text-align: center;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.footer-reviews {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+.footer-review-card {
+  padding: 14px 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.footer-review-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.footer-review-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #8B5CF6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12px; color: #fff;
+}
+.footer-review-author { font-weight: 700; font-size: 13px; color: var(--text); }
+.footer-review-stars { display: inline-flex; gap: 1px; margin-left: auto; color: var(--amber); }
+.footer-review-stars i { width: 12px; height: 12px; fill: var(--amber); }
+.footer-review-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.footer-brand { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; }
+
+.modal {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
+  z-index: 1000; padding: 16px; overflow-y: auto;
+}
+.modal.open { display: flex; }
+.modal-content {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  width: 100%; max-width: 560px;
+  max-height: 90vh; overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: modalIn 0.2s ease-out;
+}
+.modal-content.modal-lg { max-width: 720px; }
+.modal-content.modal-xl { max-width: 960px; }
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-banner {
+  position: relative; padding: 20px 60px 20px 20px;
+  min-height: 120px;
+  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+}
+.modal-banner::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(11,13,18,0.55), rgba(11,13,18,0.3));
+}
+.modal-banner > * { position: relative; z-index: 1; }
+.modal-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  align-self: flex-start; padding: 4px 10px;
+  background: rgba(16, 185, 129, 0.9); color: #fff;
+  border-radius: 6px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.modal-badge i { width: 12px; height: 12px; }
+.modal-banner-title { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.25; text-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+.modal-close {
+  position: absolute; top: 12px; right: 12px;
+  width: 36px; height: 36px; border-radius: 10px;
+  background: rgba(11, 13, 18, 0.75);
+  border: 1px solid var(--border);
+  color: var(--text);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+  z-index: 5;
+}
+.modal-close:hover { background: rgba(11, 13, 18, 0.95); }
+.modal-close i { width: 18px; height: 18px; }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px; border-bottom: 1px solid var(--border);
+  flex-shrink: 0; position: relative;
+}
+.modal-header h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+.modal-header .modal-close { position: static; background: var(--card-2); }
+.modal-body {
+  padding: 20px; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 16px; flex: 1;
+}
+.modal-game-chip {
+  display: inline-flex; align-items: center; align-self: flex-start;
+  padding: 4px 12px; background: var(--card-2);
+  border-radius: 8px; font-size: 12px; font-weight: 700;
+  color: var(--accent-2);
+}
+.price-big { font-size: 28px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+.description h3 {
+  font-size: 12px; font-weight: 700; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;
+}
+.description p { font-size: 14px; color: var(--text); line-height: 1.55; white-space: pre-wrap; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+.form-hint { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 12px 20px;
+  border-radius: 10px; font-weight: 700; font-size: 14px;
+  border: 1px solid transparent; white-space: nowrap; cursor: pointer;
+}
+.btn i { width: 16px; height: 16px; }
+.btn-block { width: 100%; }
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff; box-shadow: 0 4px 14px var(--accent-glow);
+}
+.btn-primary:hover { background: linear-gradient(135deg, var(--accent-2), #818CF8); box-shadow: 0 6px 20px var(--accent-glow); }
+.btn-green { background: var(--green); color: #fff; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
+.btn-green:hover { background: var(--green-hover); }
+.btn-red { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5; }
+.btn-red:hover { background: rgba(239, 68, 68, 0.25); }
+.btn-ghost { background: var(--card-2); border-color: var(--border); color: var(--text); }
+.btn-ghost:hover { border-color: var(--border-2); }
+.btn-sm { padding: 8px 14px; font-size: 13px; }
+
+.auth-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.auth-tab { flex: 1; padding: 14px; font-size: 14px; font-weight: 700; color: var(--text-muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.auth-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+.payment-note {
+  padding: 12px 14px;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 10px;
+  font-size: 13px; color: #FCD34D; line-height: 1.5;
+}
+.requisites-box {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.req-row {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; padding: 12px 16px;
+  border-bottom: 1px solid var(--border); font-size: 14px;
+}
+.req-row:last-child { border-bottom: none; }
+.req-row > span:first-child { color: var(--text-muted); font-size: 13px; flex-shrink: 0; }
+.req-row strong { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; word-break: break-word; }
+.req-amount { font-size: 20px !important; color: var(--green) !important; }
+.req-comment { color: var(--text-muted) !important; font-size: 12px !important; font-weight: 500 !important; text-align: right; line-height: 1.4; }
+
+.chat-modal { max-width: 620px; height: 85vh; max-height: 750px; }
+.chat-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-shrink: 0; position: relative;
+}
+.chat-header h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.2px; }
+.chat-header-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 300px; }
+.chat-status-badge { padding: 10px 16px; font-size: 13px; font-weight: 700; text-align: center; flex-shrink: 0; border-bottom: 1px solid var(--border); }
+.chat-status-badge.status-pending { background: rgba(245, 158, 11, 0.12); color: #FCD34D; }
+.chat-status-badge.status-paid { background: rgba(59, 130, 246, 0.12); color: #93C5FD; }
+.chat-status-badge.status-completed { background: rgba(16, 185, 129, 0.12); color: #6EE7B7; }
+.chat-status-badge.status-cancelled { background: rgba(239, 68, 68, 0.12); color: #FCA5A5; }
+.chat-messages {
+  flex: 1; overflow-y: auto; padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--bg-soft);
+}
+.msg {
+  padding: 10px 14px; border-radius: 12px; max-width: 82%;
+  word-wrap: break-word; font-size: 14px; line-height: 1.4;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.msg-role { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; opacity: 0.75; }
+.msg-text { color: var(--text); }
+.msg.system {
+  margin: 4px auto; padding: 8px 14px;
+  background: rgba(148, 163, 184, 0.1); color: var(--text-muted);
+  font-size: 12px; text-align: center; max-width: 90%; font-weight: 500;
+}
+.msg.buyer { margin-right: auto; background: rgba(79, 70, 229, 0.15); border: 1px solid rgba(79, 70, 229, 0.35); }
+.msg.buyer .msg-role { color: #A5B4FC; }
+.msg.seller { margin-left: auto; background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.35); }
+.msg.seller .msg-role { color: #C4B5FD; }
+.msg.admin { margin-right: auto; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); }
+.msg.admin .msg-role { color: #6EE7B7; }
+.chat-input-row {
+  display: flex; gap: 8px; padding: 12px 16px;
+  border-top: 1px solid var(--border);
+  background: var(--card); flex-shrink: 0;
+}
+.chat-input-row input { flex: 1; }
+.chat-input-row .btn { padding: 10px 14px; flex-shrink: 0; }
+
+.deals-list { display: flex; flex-direction: column; gap: 10px; }
+.deal-item {
+  padding: 14px 16px; background: var(--card-2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  cursor: pointer; transition: all 0.15s ease;
+}
+.deal-item:hover { border-color: var(--accent); background: rgba(79, 70, 229, 0.08); }
+.deal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.deal-id { font-size: 12px; font-weight: 700; color: var(--text-dim); font-family: ui-monospace, "SF Mono", monospace; }
+.deal-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.35; }
+.deal-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.deal-price { font-weight: 700; color: var(--green); font-size: 14px; }
+.status-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.status-badge.status-pending { background: rgba(245, 158, 11, 0.15); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.3); }
+.status-badge.status-paid { background: rgba(59, 130, 246, 0.15); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.3); }
+.status-badge.status-completed { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.3); }
+.status-badge.status-cancelled { background: rgba(239, 68, 68, 0.15); color: #FCA5A5; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+.admin-tabs {
+  display: flex; gap: 4px; padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; flex-shrink: 0; background: var(--card-2);
+}
+.admin-tab { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+.admin-tab:hover { color: var(--text); }
+.admin-tab.active { background: var(--accent); color: #fff; }
+.admin-content { padding: 20px; overflow-y: auto; flex: 1; }
+.admin-order-card {
+  padding: 16px; background: var(--card-2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
+}
+.admin-order-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.admin-order-info { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.admin-order-id { font-size: 12px; font-weight: 700; color: var(--text-dim); font-family: ui-monospace, monospace; }
+.admin-order-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.admin-order-contact { font-size: 12px; color: var(--text-muted); }
+.admin-order-contact strong { color: var(--accent-2); font-weight: 700; }
+.admin-order-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-order-actions .btn { flex: 1; min-width: 130px; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.admin-table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.4px; border-bottom: 1px solid var(--border); }
+.admin-table td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.admin-table tr:last-child td { border-bottom: none; }
+.admin-table tr:hover { background: var(--card-2); }
+.admin-table .btn-sm { padding: 6px 10px; font-size: 12px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-col { display: flex; flex-direction: column; gap: 6px; }
+.form-col label { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+
+.seller-profile-head {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px; background: var(--card-2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; position: relative;
+}
+.seller-profile-avatar {
+  width: 64px; height: 64px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #8B5CF6);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 26px; color: #fff; flex-shrink: 0;
+}
+.seller-profile-info { flex: 1; min-width: 0; }
+.seller-profile-name { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+.seller-profile-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text-muted); }
+.seller-profile-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.seller-profile-meta i { width: 13px; height: 13px; }
+.seller-profile-rating { color: var(--amber); font-weight: 700; }
+.seller-profile-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.seller-stat {
+  padding: 10px 12px; background: var(--card-2);
+  border: 1px solid var(--border); border-radius: 10px;
+  text-align: center;
+}
+.seller-stat-value { font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+.seller-stat-label { font-size: 11px; color: var(--text-dim); }
+.seller-reviews-list { display: flex; flex-direction: column; gap: 10px; }
+.seller-review {
+  padding: 12px 14px; background: var(--card-2);
+  border: 1px solid var(--border); border-radius: 10px;
+}
+.seller-review-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.seller-review-author { font-weight: 700; font-size: 13px; color: var(--text); }
+.seller-review-stars { display: inline-flex; gap: 1px; color: var(--amber); margin-left: auto; }
+.seller-review-stars i { width: 11px; height: 11px; fill: var(--amber); }
+.seller-review-date { font-size: 11px; color: var(--text-dim); }
+.seller-review-text { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+
+.profile-menu { display: flex; flex-direction: column; gap: 10px; }
+.profile-menu-head {
+  padding: 16px; background: var(--card-2);
+  border: 1px solid var(--border); border-radius: 12px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.profile-menu-name { font-size: 16px; font-weight: 800; color: var(--text); }
+.profile-menu-tg { font-size: 13px; color: var(--accent-2); }
+.profile-menu-btn {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px; background: var(--card-2);
+  border: 1px solid var(--border); border-radius: 10px;
+  font-size: 14px; font-weight: 600; color: var(--text);
+  text-align: left; width: 100%;
+}
+.profile-menu-btn:hover { border-color: var(--border-2); background: var(--card); }
+.profile-menu-btn i { width: 18px; height: 18px; color: var(--accent-2); flex-shrink: 0; }
+.profile-menu-btn.danger i { color: var(--red); }
+.profile-menu-btn.admin i { color: var(--amber); }
+.profile-menu-btn .arrow { margin-left: auto; width: 14px; height: 14px; color: var(--text-dim); }
+
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--text); padding: 12px 20px; border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  z-index: 3000; opacity: 0; transition: all 0.3s ease;
+  font-size: 14px; font-weight: 600;
+  max-width: 90vw; text-align: center; pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.toast.error { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.15); color: #FCA5A5; }
+.toast.success { border-color: rgba(16, 185, 129, 0.5); background: rgba(16, 185, 129, 0.15); color: #6EE7B7; }
+
+@media (max-width: 900px) {
+  .header-inner { padding: 10px 16px; gap: 12px; }
+  .logo { order: 1; }
+  .header-actions { order: 2; margin-left: auto; }
+  .search { order: 3; flex-basis: 100%; }
+  .container { padding: 20px 16px 40px; }
+  .products-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .section-title { font-size: 18px; }
+  .categories-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .category-card { padding: 12px; min-height: 76px; }
+  .category-card-name { font-size: 13px; }
+}
+@media (max-width: 600px) {
+  .header-btn .btn-text { display: none; }
+  .header-btn { padding: 8px 12px; }
+  .logo-text { font-size: 16px; }
+  .logo-icon { width: 32px; height: 32px; font-size: 16px; }
+  .products-grid { grid-template-columns: 1fr; gap: 12px; }
+  .modal { padding: 8px; align-items: flex-end; }
+  .modal-content { max-height: 92vh; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .chat-modal { height: 88vh; max-height: 88vh; }
+  .form-row { grid-template-columns: 1fr; }
+  .modal-banner-title { font-size: 17px; }
+  .price-big { font-size: 24px; }
+  .admin-order-actions .btn { min-width: 0; flex: 1 1 calc(50% - 4px); }
+  .admin-order-actions .btn.btn-full { flex-basis: 100%; }
+  .admin-table th:nth-child(1), .admin-table td:nth-child(1) { display: none; }
+  .footer-stats { grid-template-columns: 1fr; }
+  .footer-reviews { grid-template-columns: 1fr; }
+  .footer-title { font-size: 20px; }
+  .seller-profile-stats { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 380px) {
+  .container { padding: 16px 12px 40px; }
+  .header-inner { padding: 10px 12px; }
+  .modal-body { padding: 16px; }
+  .modal-header { padding: 14px 16px; }
+  .categories-grid { grid-template-columns: repeat(2, 1fr); }
+  .seller-profile-head { padding: 16px; }
+  .seller-profile-avatar { width: 52px; height: 52px; font-size: 22px; }
+  .seller-profile-name { font-size: 17px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" id="logoBtn">
+      <div class="logo-icon">L</div>
+      <div class="logo-text">Loot<span>Pay</span></div>
+    </a>
+
+    <div class="search">
+      <i data-lucide="search"></i>
+      <input type="text" id="searchInput" placeholder="Поиск по лотам..." autocomplete="off">
+    </div>
+
+    <div class="header-actions">
+      <button class="header-btn" id="dealsBtn">
+        <i data-lucide="shopping-bag"></i>
+        <span class="btn-text">Мои сделки</span>
+        <span class="badge-count" id="activeOrdersCount" style="display:none">0</span>
+      </button>
+      <button class="header-btn header-btn-primary" id="sellBtn">
+        <i data-lucide="plus"></i>
+        <span class="btn-text">Выставить товар</span>
+      </button>
+      <button class="header-btn" id="authBtn">
+        <i data-lucide="log-in"></i>
+        <span class="btn-text">Войти</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="categories-section">
+    <div class="categories-header" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+      <h2 class="section-title" style="margin-bottom:0">Категории</h2>
+      <button class="cat-btn" id="showAllCategoriesBtn" style="padding:7px 14px;background:var(--card);border:1px solid var(--border);border-radius:999px;font-weight:600;font-size:12px;color:var(--text-muted);cursor:pointer">
+        Все категории
+      </button>
+    </div>
+    <div class="categories-grid" id="categoriesGrid"></div>
+  </section>
+
+  <div class="subcats-bar hidden" id="subcatsBar"></div>
+
+  <section class="catalog-section">
+    <div class="products-header">
+      <div class="products-count" id="productsCount"></div>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+    <div class="load-more-wrap hidden" id="loadMoreWrap">
+      <button class="btn btn-ghost" id="loadMoreBtn">
+        <i data-lucide="chevron-down"></i>
+        <span id="loadMoreText">Показать ещё 24</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <h2 class="footer-title">LootPay — доверие в каждой сделке</h2>
+    <p class="footer-subtitle">Мы работаем через администратора-гаранта и обеспечиваем безопасность каждой покупки</p>
+
+    <div class="footer-stats">
+      <div class="stat-card">
+        <i data-lucide="star" class="stat-icon"></i>
+        <div class="stat-number">10 000+</div>
+        <div class="stat-label">Честных отзывов от реальных покупателей</div>
+      </div>
+      <div class="stat-card">
+        <i data-lucide="check-circle-2" class="stat-icon"></i>
+        <div class="stat-number">45 000+</div>
+        <div class="stat-label">Успешно завершённых сделок через гаранта LootPay</div>
+      </div>
+      <div class="stat-card">
+        <i data-lucide="shield-check" class="stat-icon"></i>
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Гарантия безопасности каждой сделки через администратора LootPay</div>
+      </div>
+      <div class="stat-card">
+        <i data-lucide="clock" class="stat-icon"></i>
+        <div class="stat-number">~3 мин</div>
+        <div class="stat-label">Среднее время проверки оплаты администратором</div>
+      </div>
+    </div>
+
+    <div class="footer-reviews-title">Последние отзывы о работе LootPay</div>
+    <div class="footer-reviews" id="footerReviews"></div>
+
+    <div class="footer-brand">
+      LootPay © 2025 — Маркетплейс игровых ценностей. Все сделки проходят через гаранта.
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="authModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="authModalTitle">Вход / Регистрация</h2>
+      <button class="modal-close" data-close="authModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-auth-tab="login">Вход</button>
+      <button class="auth-tab" data-auth-tab="register">Регистрация</button>
+    </div>
+    <div class="modal-body">
+      <div id="authLoginForm" class="auth-form">
+        <div class="form-group">
+          <label>Никнейм</label>
+          <input type="text" id="loginNickname" placeholder="Ваш никнейм" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <input type="password" id="loginPassword" placeholder="Пароль" autocomplete="current-password">
+        </div>
+        <button class="btn btn-primary btn-block" id="loginSubmitBtn">
+          <i data-lucide="log-in"></i>
+          Войти
+        </button>
+      </div>
+      <div id="authRegisterForm" class="auth-form hidden">
+        <div class="form-group">
+          <label>Никнейм</label>
+          <input type="text" id="regNickname" placeholder="Ваш никнейм" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Telegram (для восстановления доступа, если забудете пароль)</label>
+          <input type="text" id="regTelegram" placeholder="@username" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <input type="password" id="regPassword" placeholder="Придумайте пароль" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label>Повторите пароль</label>
+          <input type="password" id="regPassword2" placeholder="Повторите пароль" autocomplete="new-password">
+        </div>
+        <button class="btn btn-primary btn-block" id="registerSubmitBtn">
+          <i data-lucide="user-plus"></i>
+          Зарегистрироваться
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="profileModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Профиль</h2>
+      <button class="modal-close" data-close="profileModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="profile-menu">
+        <div class="profile-menu-head">
+          <div class="profile-menu-name" id="profileName">—</div>
+          <div class="profile-menu-tg" id="profileTelegram">—</div>
+        </div>
+        <button class="profile-menu-btn" id="profileDealsBtn">
+          <i data-lucide="shopping-bag"></i>
+          Мои сделки
+          <i data-lucide="chevron-right" class="arrow"></i>
+        </button>
+        <button class="profile-menu-btn" id="profileMyLotsBtn">
+          <i data-lucide="package"></i>
+          Мои выставленные лоты
+          <i data-lucide="chevron-right" class="arrow"></i>
+        </button>
+        <button class="profile-menu-btn admin hidden" id="profileAdminBtn">
+          <i data-lucide="shield"></i>
+          Админ-панель
+          <i data-lucide="chevron-right" class="arrow"></i>
+        </button>
+        <button class="profile-menu-btn danger" id="profileLogoutBtn">
+          <i data-lucide="log-out"></i>
+          Выйти
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="productModal">
+  <div class="modal-content">
+    <div class="modal-banner" id="productModalBanner">
+      <div class="modal-badge"><i data-lucide="shield-check"></i> Гарантия LootPay</div>
+      <h2 class="modal-banner-title" id="productModalTitle"></h2>
+      <button class="modal-close" data-close="productModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-game-chip" id="productModalGame"></div>
+      <div class="product-seller" style="font-size:13px">
+        <div class="seller-avatar" id="productModalSellerAvatar"></div>
+        <span class="seller-name" id="productModalSeller"></span>
+        <span class="seller-rating"><i data-lucide="star"></i> <span id="productModalRating"></span></span>
+      </div>
+      <div class="price-big" id="productModalPrice"></div>
+      <div class="description">
+        <h3>Описание</h3>
+        <p id="productModalDesc"></p>
+      </div>
+      <div id="productModalAuthNote" class="payment-note hidden">
+        <strong>Обратите внимание:</strong> для покупки необходимо войти в аккаунт. Ваш Telegram будет автоматически подставлен в заказ.
+      </div>
+      <button class="btn btn-green btn-block" id="buyNowBtn">
+        <i data-lucide="credit-card"></i>
+        Купить сейчас
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="paymentModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Оплата заказа</h2>
+      <button class="modal-close" data-close="paymentModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="payment-note">
+        <strong>Внимание!</strong> Автоматическая оплата отключена. Переведите указанную сумму на реквизиты гаранта-администратора LootPay и нажмите кнопку ниже. Администратор проверит поступление средств и свяжется с вами в чате сделки.
+      </div>
+      <div class="requisites-box">
+        <div class="req-row">
+          <span>Номер карты / СБП</span>
+          <strong id="reqCard"></strong>
+        </div>
+        <div class="req-row">
+          <span>Банк</span>
+          <strong id="reqBank"></strong>
+        </div>
+        <div class="req-row">
+          <span>Сумма к оплате</span>
+          <strong class="req-amount" id="reqAmount"></strong>
+        </div>
+        <div class="req-row">
+          <span>Комментарий</span>
+          <span class="req-comment" id="reqComment"></span>
+        </div>
+      </div>
+      <button class="btn btn-green btn-block" id="confirmPaidBtn">
+        <i data-lucide="check-circle-2"></i>
+        Я оплатил, отправить на проверку
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="chatModal">
+  <div class="modal-content chat-modal">
+    <div class="chat-header">
+      <div style="min-width:0;flex:1">
+        <h2 id="chatOrderId">Сделка</h2>
+        <div class="chat-header-sub" id="chatOrderTitle"></div>
+      </div>
+      <button class="modal-close" data-close="chatModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="chat-status-badge status-pending" id="chatStatusBadge"></div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Написать сообщение..." autocomplete="off">
+      <button class="btn btn-primary" id="chatSendBtn">
+        <i data-lucide="send"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="dealsModal">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h2>Мои сделки</h2>
+      <button class="modal-close" data-close="dealsModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="deals-list" id="dealsList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="myLotsModal">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h2>Мои лоты</h2>
+      <button class="modal-close" data-close="myLotsModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="deals-list" id="myLotsList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="sellModal">
+  <div class="modal-content modal-lg">
+    <div class="modal-header">
+      <h2>Выставить товар</h2>
+      <button class="modal-close" data-close="sellModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-col">
+          <label>Игра</label>
+          <select id="sellGame"></select>
+        </div>
+        <div class="form-col">
+          <label>Подкатегория</label>
+          <select id="sellSubcat"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Название лота</label>
+        <input type="text" id="sellTitle" placeholder="Например: Аккаунт Standoff 2 — 50 скинов" maxlength="120">
+      </div>
+      <div class="form-group">
+        <label>Описание</label>
+        <textarea id="sellDesc" placeholder="Подробно опишите товар..." maxlength="1000"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Цена, ₽</label>
+        <input type="number" id="sellPrice" placeholder="1000" min="1" max="9999999">
+      </div>
+      <button class="btn btn-primary btn-block" id="sellSubmitBtn">
+        <i data-lucide="check"></i>
+        Опубликовать лот
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="sellerModal">
+  <div class="modal-content modal-lg">
+    <div class="seller-profile-head">
+      <div class="seller-profile-avatar" id="sellerModalAvatar">?</div>
+      <div class="seller-profile-info">
+        <div class="seller-profile-name" id="sellerModalName">—</div>
+        <div class="seller-profile-meta">
+          <span class="seller-profile-rating"><i data-lucide="star"></i> <span id="sellerModalRating">—</span></span>
+          <span><i data-lucide="calendar"></i> На LootPay с <span id="sellerModalSince">—</span></span>
+        </div>
+      </div>
+      <button class="modal-close" data-close="sellerModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="seller-profile-stats">
+      <div class="seller-stat">
+        <div class="seller-stat-value" id="sellerModalSales">—</div>
+        <div class="seller-stat-label">Продаж</div>
+      </div>
+      <div class="seller-stat">
+        <div class="seller-stat-value" id="sellerModalLotsCount">—</div>
+        <div class="seller-stat-label">Активных лотов</div>
+      </div>
+      <div class="seller-stat">
+        <div class="seller-stat-value" id="sellerModalReviewsCount">—</div>
+        <div class="seller-stat-label">Отзывов</div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div>
+        <h3 style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">
+          Активные лоты продавца
+        </h3>
+        <div id="sellerModalLots" class="deals-list"></div>
+      </div>
+      <div>
+        <h3 style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px">
+          Отзывы покупателей
+        </h3>
+        <div id="sellerModalReviews" class="seller-reviews-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="adminModal">
+  <div class="modal-content modal-xl" style="height:90vh">
+    <div class="modal-header">
+      <h2>Админ-панель LootPay</h2>
+      <button class="modal-close" data-close="adminModal"><i data-lucide="x"></i></button>
+    </div>
+    <div class="admin-tabs" id="adminTabs">
+      <button class="admin-tab active" data-tab="orders">Заказы и оплаты</button>
+      <button class="admin-tab" data-tab="lots">Управление лотами</button>
+      <button class="admin-tab" data-tab="requisites">Реквизиты</button>
+    </div>
+    <div class="admin-content" id="adminContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== SUPABASE CLIENT =====
+  // ВАЖНО: не называем переменную supabase (конфликт с глобальным объектом из CDN)
+  const SUPABASE_URL = "https://sxcnjkwtllkafsjsvikv.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_bUqy3HscwKOZx7t28OLzrQ_50GwSdGl";
+
+  let sb = null;
+  try {
+    if (window.supabase && window.supabase.createClient) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    } else {
+      console.error('Supabase SDK не загружен (window.supabase отсутствует)');
+    }
+  } catch (e) {
+    console.error('Ошибка создания Supabase клиента:', e);
+  }
+
+  const SESSION_KEY = 'lootpay_session';
+  const PAGE_SIZE = 24;
+
+  const CATEGORIES = [
+    { id: 'brawl', name: 'Brawl Stars', icon: 'star', gradient: 'linear-gradient(135deg, #6366F1, #8B5CF6)', subcats: [ { id: 'all', name: 'Все' }, { id: 'donat', name: 'Донат / Гемы' }, { id: 'pass', name: 'Brawl Pass' }, { id: 'accounts', name: 'Аккаунты' }, { id: 'boost', name: 'Буст кубков' } ] },
+    { id: 'standoff', name: 'Standoff 2', icon: 'crosshair', gradient: 'linear-gradient(135deg, #FF6B35, #F7931E)', subcats: [ { id: 'all', name: 'Все' }, { id: 'gold', name: 'Голда' }, { id: 'accounts', name: 'Аккаунты' }, { id: 'skins', name: 'Скины / Ножи' }, { id: 'boost', name: 'Буст звания' } ] },
+    { id: 'pubg', name: 'PUBG Mobile', icon: 'target', gradient: 'linear-gradient(135deg, #F59E0B, #EF4444)', subcats: [ { id: 'all', name: 'Все' }, { id: 'uc', name: 'UC валюта' }, { id: 'royale', name: 'Royale Pass' }, { id: 'accounts', name: 'Аккаунты' }, { id: 'popularity', name: 'Популярность' } ] },
+    { id: 'telegram', name: 'Telegram', icon: 'send', gradient: 'linear-gradient(135deg, #0088CC, #229ED9)', subcats: [ { id: 'all', name: 'Все' }, { id: 'stars', name: 'Звёзды Telegram' }, { id: 'premium', name: 'Telegram Premium' }, { id: 'nft', name: 'Подарки NFT' }, { id: 'usernames', name: 'Юзернеймы' } ] },
+    { id: 'roblox', name: 'Roblox', icon: 'box', gradient: 'linear-gradient(135deg, #DC2626, #991B1B)', subcats: [ { id: 'all', name: 'Все' }, { id: 'robux', name: 'Robux' }, { id: 'accounts', name: 'Аккаунты' }, { id: 'gamepasses', name: 'Геймпассы' }, { id: 'items', name: 'Предметы в режимах' } ] },
+    { id: 'genshin', name: 'Genshin Impact', icon: 'sparkles', gradient: 'linear-gradient(135deg, #6366F1, #A78BFA)', subcats: [ { id: 'all', name: 'Все' }, { id: 'crystals', name: 'Кристаллы Сотворения' }, { id: 'moon', name: 'Благословение луны' }, { id: 'accounts', name: 'Аккаунты' }, { id: 'boost', name: 'Прокачка' } ] },
+    { id: 'freefire', name: 'Free Fire', icon: 'flame', gradient: 'linear-gradient(135deg, #FF4500, #FFD700)', subcats: [ { id: 'all', name: 'Все' }, { id: 'diamonds', name: 'Алмазы' }, { id: 'vouchers', name: 'Ваучеры' }, { id: 'accounts', name: 'Аккаунты' } ] },
+    { id: 'mlbb', name: 'Mobile Legends', icon: 'swords', gradient: 'linear-gradient(135deg, #1E40AF, #3B82F6)', subcats: [ { id: 'all', name: 'Все' }, { id: 'diamonds', name: 'Алмазы' }, { id: 'pass', name: 'Starlight Pass' }, { id: 'accounts', name: 'Аккаунты' } ] },
+    { id: 'codm', name: 'Call of Duty Mobile', icon: 'shield', gradient: 'linear-gradient(135deg, #1F2937, #4B5563)', subcats: [ { id: 'all', name: 'Все' }, { id: 'cp', name: 'CP очки' }, { id: 'battlepass', name: 'Боевой пропуск' }, { id: 'accounts', name: 'Аккаунты' } ] },
+    { id: 'minecraft', name: 'Minecraft', icon: 'cuboid', gradient: 'linear-gradient(135deg, #16A34A, #22C55E)', subcats: [ { id: 'all', name: 'Все' }, { id: 'license', name: 'Лицензия / Ключи' }, { id: 'donate', name: 'Донат на серверах' }, { id: 'accounts', name: 'Аккаунты' } ] }
+  ];
+
+  const SELLER_NAMES = ['SkinMaster','GoldShop','GemKing','BrawlPro','UC_Store','RobuxMarket','SteamVault','DiamondKing','CrystalTrader','NitroSeller','StarGift','PremiumHub','NFT_Trader','NicknamePro','GameBoost','RankUp','MythicShop','LegendaryPro','PvP_Master','AccountHub','SafeTrade','TrustSeller','FastPay','LootKing','ProGamer','EliteStore','TopDeal','NoLimitShop'];
+
+  const REVIEW_AUTHORS = ['Ivan_92','Alex228','Dimon4ik','MaxPower','Kirill_007','NikitaPro','Sanek_777','AndreyK','Vlad_99','SeregaM','Petya123','Denis_21','RomaFrost','Yura12','Tolya55','MishaPlay','Slava_K','Kolya88','Antoxa95','Vasya_00'];
+
+  const REVIEW_TEXTS = ['Всё пришло быстро, рекомендую продавца!','Отличный продавец, всё честно и по договорённости.','Сделка прошла гладко, товар соответствует описанию.','Быстрая выдача, всё чётко. Спасибо!','Продавец на связи, помог с вопросами. Рекомендую.','Уже не первый раз обращаюсь — всё топ.','Отвечает оперативно, товар отличный.','Спасибо за сделку, всё на высоте!','Приятно иметь дело, буду ещё покупать.','Всё прошло без проблем, респект продавцу.'];
+
+  const STATUS_INFO = {
+    pending:   { label: 'Ожидает проверки оплаты',               cls: 'status-pending' },
+    paid:      { label: 'Оплата подтверждена, передача товара',  cls: 'status-paid' },
+    completed: { label: 'Сделка завершена',                      cls: 'status-completed' },
+    cancelled: { label: 'Отменено',                              cls: 'status-cancelled' }
+  };
+
+  const STATUS_MESSAGES = {
+    paid:      'Администратор LootPay подтвердил оплату. Продавец может передавать товар покупателю.',
+    completed: 'Сделка завершена администратором. Спасибо за использование LootPay!',
+    cancelled: 'Сделка отменена администратором LootPay.'
+  };
+
+  const state = {
+    lots: [],
+    orders: [],
+    messages: [],
+    users: [],
+    currentUser: null,
+    settings: { card_number: '', bank_info: '', note: '' },
+    selectedGameId: null,
+    selectedSubcatId: 'all',
+    searchQuery: '',
+    shownProducts: PAGE_SIZE,
+    currentLotId: null,
+    currentOrderId: null,
+    adminTab: 'orders',
+    authMode: 'login',
+    authCallback: null,
+    dataReady: false
+  };
+
+  // ===== UTIL =====
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+  }
+  function formatPrice(n) { return (Math.round(Number(n)||0)).toLocaleString('ru-RU') + ' ₽'; }
+  function formatNumber(n) { return (Math.round(Number(n)||0)).toLocaleString('ru-RU'); }
+  function formatTime(ts) { return new Date(ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+  function formatDateTime(ts) { return new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+  function formatDate(ts) { return new Date(ts).toLocaleDateString('ru-RU',{day:'2-digit',month:'long',year:'numeric'}); }
+  function plural(n, one, few, many) {
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return few;
+    return many;
+  }
+  function findCategory(id) { for (const c of CATEGORIES) if (c.id === id) return c; return null; }
+  function findSubcat(catId, subId) { const c = findCategory(catId); if (!c) return null; for (const s of c.subcats) if (s.id === subId) return s; return null; }
+  function findLot(id) { for (const l of state.lots) if (l.id === id) return l; return null; }
+  function findOrder(id) { for (const o of state.orders) if (o.id === id) return o; return null; }
+
+  // ===== SELLER PROFILES (детерминированные, без БД) =====
+  function hashString(s) { let h = 0; for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0; return Math.abs(h) || 1; }
+  function seededRandom(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return function() { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  function getSellerProfile(name) {
+    const rnd = seededRandom(hashString(name));
+    const rating = Math.round((4.7 + rnd() * 0.3) * 10) / 10;
+    const salesCount = Math.floor(500 + rnd() * 25000);
+    const year = 2020 + Math.floor(rnd() * 4);
+    const month = 1 + Math.floor(rnd() * 12);
+    const day = 1 + Math.floor(rnd() * 28);
+    const reviewCount = 5 + Math.floor(rnd() * 6);
+    const reviews = [];
+    for (let i = 0; i < reviewCount; i++) {
+      reviews.push({
+        author: REVIEW_AUTHORS[Math.floor(rnd() * REVIEW_AUTHORS.length)],
+        rating: rnd() > 0.12 ? 5 : 4,
+        text: REVIEW_TEXTS[Math.floor(rnd() * REVIEW_TEXTS.length)],
+        date: Date.now() - Math.floor(rnd() * 365 * 86400000)
+      });
+    }
+    reviews.sort(function(a,b){ return b.date - a.date; });
+    return { name: name, rating: rating, salesCount: salesCount, registered: year + '-' + String(month).padStart(2,'0') + '-' + String(day).padStart(2,'0'), reviews: reviews };
+  }
+
+  // ===== LOT GENERATORS =====
+  const LOT_GENS = {
+    'brawl_donat': function(i) {
+      const arr = [60,170,280,500,950,1400,2000,3000,4500,6000,8000,10000,12000,15000,18000,20000,25000,30000,35000,40000,50000,60000,80000,100000,150000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' гемов Brawl Stars' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Быстрое и безопасное пополнение ' + a + ' гемов на ваш аккаунт Brawl Stars. Официальный метод, связь в чате после оплаты.',
+        price: Math.round(a * 0.55 + 200 + Math.random() * 50) };
+    },
+    'brawl_pass': function(i) {
+      const s = 18 + i;
+      return { title: 'Brawl Pass — сезон ' + s,
+        description: 'Премиум Brawl Pass сезона ' + s + ' на ваш аккаунт Brawl Stars. Открывает дополнительные награды, редкие скины и гемы.',
+        price: Math.round(649 + Math.random() * 300) };
+    },
+    'brawl_accounts': function(i) {
+      const b = 25 + i * 3;
+      const vars = ['30+ скинов','50+ скинов','80+ скинов','Полностью прокачанный','С редкими скинами','Максимум прокачки','Топовый аккаунт','VIP статус'];
+      const v = vars[i % vars.length];
+      return { title: 'Аккаунт Brawl Stars — ' + b + ' бойцов, ' + v,
+        description: 'Прокачанный аккаунт Brawl Stars. Все привязки снимаются, передаётся Supercell ID.',
+        price: Math.round(1500 + b * 80 + Math.random() * 500) };
+    },
+    'brawl_boost': function(i) {
+      const t = 5000 + i * 3000;
+      return { title: 'Буст кубков Brawl Stars до ' + t,
+        description: 'Профессиональный буст кубков до ' + t + ' на вашем аккаунте. Срок 1-7 дней.',
+        price: Math.round(t * 0.15 + 500) };
+    },
+    'standoff_gold': function(i) {
+      const arr = [100,250,500,750,1000,1500,2000,2500,3000,4000,5000,6000,8000,10000,15000,20000,25000,30000,40000,50000,75000,100000,150000,200000,500000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' золота Standoff 2' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Пополнение ' + a + ' золота на аккаунт Standoff 2. Быстрая выдача, безопасно.',
+        price: Math.round(a * 0.5 + 150 + Math.random() * 50) };
+    },
+    'standoff_accounts': function(i) {
+      const s = 30 + i * 3;
+      const vars = ['50+ скинов','100+ скинов','150+ скинов','Полный инвентарь','С ножами','С M9','С Керамбитом','Топ аккаунт'];
+      const v = vars[i % vars.length];
+      return { title: 'Аккаунт Standoff 2 — ' + s + ' скинов, ' + v,
+        description: 'Прокачанный аккаунт Standoff 2 с ' + s + ' скинами. ' + v + '. Полный доступ.',
+        price: Math.round(2000 + s * 100 + Math.random() * 1000) };
+    },
+    'standoff_skins': function(i) {
+      const skins = ['M9 Bayonet','Керамбит','AKR-47 Дракон','M4A1-S Вихрь','AWM Хищник','Deagle Кобра','USP Осколок','Glock Неон','MP5 Ультрафиолет','Galil Ретро','FAMAS Огненный','SSG08 Ледяной','SG553 Кибер','AUG Механик','AWP Молния','P90 Неон','UMP45 Золото','Tec-9 Кровь','Five-SeveN Сталь','Beretta Тень','Nova Империал','XM1014 Пламя','M249 Тяжёлый','Scar Золотой','Karambit Фейд'];
+      const s = skins[i % skins.length]; const vr = Math.floor(i / skins.length);
+      return { title: s + ' — Standoff 2' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Скин ' + s + ' для Standoff 2. Быстрая передача через трейд. Гарантия качества.',
+        price: Math.round(500 + Math.random() * 8000) };
+    },
+    'standoff_boost': function(i) {
+      const ranks = ['Серебро','Золото','Мастер','Элита','Легенда','Глобал'];
+      const r = ranks[i % ranks.length]; const vr = Math.floor(i / ranks.length);
+      return { title: 'Буст звания Standoff 2 до ' + r + (vr ? ' (пакет ' + (vr + 1) + ')' : ''),
+        description: 'Профессиональный буст звания до ' + r + '. Опытные игроки, срок 1-5 дней.',
+        price: Math.round(500 + i * 400) };
+    },
+    'pubg_uc': function(i) {
+      const arr = [60,120,180,240,325,385,660,720,900,1200,1800,2400,3000,3600,4000,5000,6000,8000,10000,12000,15000,20000,25000,50000,100000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' UC PUBG Mobile' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Пополнение ' + a + ' UC на ваш аккаунт PUBG Mobile. Официальный метод.',
+        price: Math.round(a * 0.6 + 200 + Math.random() * 50) };
+    },
+    'pubg_royale': function(i) {
+      const s = 15 + i;
+      return { title: 'Royale Pass — сезон ' + s,
+        description: 'Royale Pass сезона ' + s + ' на ваш аккаунт PUBG Mobile. Премиум награды и эксклюзивные скины.',
+        price: Math.round(690 + Math.random() * 300) };
+    },
+    'pubg_accounts': function(i) {
+      const s = 50 + i * 10;
+      const vars = ['Mythic скины','Legendary скины','Все скины','Полный аккаунт','Топ рейтинг','Conqueror','Ace','Crown'];
+      const v = vars[i % vars.length];
+      return { title: 'Аккаунт PUBG Mobile — ' + s + '+ скинов, ' + v,
+        description: 'Прокачанный аккаунт PUBG Mobile с ' + s + '+ скинами. ' + v + '. Полный доступ.',
+        price: Math.round(2500 + s * 60 + Math.random() * 500) };
+    },
+    'pubg_popularity': function(i) {
+      const p = 10000 + i * 5000;
+      return { title: p + ' популярности PUBG Mobile',
+        description: 'Повышение популярности на вашем аккаунте до ' + p + '. Быстро, без банов.',
+        price: Math.round(p * 0.02 + 300) };
+    },
+    'telegram_stars': function(i) {
+      const arr = [50,100,150,200,250,300,400,500,750,1000,1250,1500,2000,2500,3000,4000,5000,7500,10000,15000,20000,25000,30000,40000,50000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' звёзд Telegram' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Пополнение ' + a + ' звёзд Telegram на ваш аккаунт. Официальное зачисление.',
+        price: Math.round(a * 1.8 + 30) };
+    },
+    'telegram_premium': function(i) {
+      const months = [1,3,6,12][i % 4]; const tier = Math.floor(i / 4) + 1;
+      return { title: 'Telegram Premium на ' + months + ' мес. (пакет ' + tier + ')',
+        description: 'Оформление Telegram Premium на ' + months + ' месяцев. Официальная подписка.',
+        price: Math.round(200 + months * 150 + i * 50) };
+    },
+    'telegram_nft': function(i) {
+      const gifts = ['Мишка','Роза','Сердце','Ракета','Кубок','Печенье','Букет','Шар','Торт','Кольцо','Алмаз','Корона','Звезда','Подарок','Снеговик','Ёлка','Олень','Пряник','Свеча','Колокольчик','Мяч','Пицца','Кофе','Авокадо','Самолёт'];
+      const g = gifts[i % gifts.length]; const vr = Math.floor(i / gifts.length);
+      return { title: 'NFT-подарок Telegram — ' + g + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Официальный NFT-подарок Telegram "' + g + '". Передаётся на ваш аккаунт.',
+        price: Math.round(100 + i * 80 + Math.random() * 500) };
+    },
+    'telegram_usernames': function(i) {
+      const us = ['@auto','@moscow','@trader','@gamer','@lucky','@best','@crypto','@vip','@shop','@market','@flex','@king','@star','@pro','@boss','@win','@top','@gold','@rich','@ace','@dark','@fire','@ice','@wolf','@fox'];
+      const u = us[i % us.length]; const vr = Math.floor(i / us.length);
+      return { title: 'Юзернейм ' + u + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Красивый юзернейм ' + u + ' для Telegram. Мгновенная передача.',
+        price: Math.round(2000 + i * 500 + Math.random() * 2000) };
+    },
+    'roblox_robux': function(i) {
+      const arr = [80,160,240,400,500,700,800,1000,1200,1600,2000,2500,3000,4000,5000,6000,8000,10000,12000,15000,20000,25000,30000,50000,100000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' Robux' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Пополнение ' + a + ' Robux на ваш аккаунт. Официальный метод, без банов.',
+        price: Math.round(a * 0.55 + 200 + Math.random() * 50) };
+    },
+    'roblox_accounts': function(i) {
+      const r = 100 + i * 40;
+      const vars = ['Premium','Все игры','Adopt Me богатый','Blox Fruits топ','Pet Simulator','Murder Mystery','Doors','Brookhaven'];
+      const v = vars[i % vars.length];
+      return { title: 'Аккаунт Roblox — ' + r + '+ Robux, ' + v,
+        description: 'Прокачанный аккаунт Roblox. ' + r + '+ Robux на балансе, ' + v + '.',
+        price: Math.round(1000 + r * 20 + Math.random() * 500) };
+    },
+    'roblox_gamepasses': function(i) {
+      const gs = ['Adopt Me','Blox Fruits','Pet Simulator X','Murder Mystery 2','Doors','Brookhaven RP','Royale High','Tower of Hell','Arsenal','Jailbreak','MeepCity','Work at a Pizza Place','Piggy','Bee Swarm Simulator','All Star Tower Defense','Anime Fighters Simulator','Pet Simulator 99','Da Hood','Tower Defense Simulator','Natural Disaster Survival','Murder Mystery X','BedWars','Bloxburg','Shindo Life','King Legacy'];
+      const g = gs[i % gs.length]; const vr = Math.floor(i / gs.length);
+      return { title: 'Геймпасс для ' + g + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Геймпасс (Premium) в игре ' + g + ' на ваш аккаунт Roblox.',
+        price: Math.round(150 + i * 100 + Math.random() * 500) };
+    },
+    'roblox_items': function(i) {
+      const its = ['Shadow Dragon','Bat Dragon','Giraffe','Owl','Parrot','Frost Dragon','Evil Unicorn','Crow','Arctic Reindeer','Kitsune','Leopard','Turtle','Kangaroo','Monkey King','Lion','Bandicoot','Albino Monkey','Flamingo','Hedgehog','Unicorn','Dragon','Griffin','Golden Rat','Toy Monkey','Zebra'];
+      const it = its[i % its.length]; const vr = Math.floor(i / its.length);
+      return { title: 'Предмет ' + it + ' — Adopt Me' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Редкий питомец ' + it + ' в Adopt Me. Передаётся через трейд.',
+        price: Math.round(300 + i * 150 + Math.random() * 1000) };
+    },
+    'genshin_crystals': function(i) {
+      const arr = [60,300,330,1090,1180,1980,2080,3280,3880,6480,7000,10000,12000,15000,20000,25000,30000,40000,50000,60000,80000,100000,120000,150000,200000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' Кристаллов Сотворения' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Пополнение ' + a + ' Кристаллов Сотворения на ваш аккаунт Genshin Impact.',
+        price: Math.round(a * 0.9 + 50) };
+    },
+    'genshin_moon': function(i) {
+      const d = [30,90,180,270,365][i % 5]; const tier = Math.floor(i / 5) + 1;
+      return { title: 'Благословение полой луны на ' + d + ' дней (пакет ' + tier + ')',
+        description: 'Оформление Благословения полой луны на ' + d + ' дней. Ежедневная выдача примогемов.',
+        price: Math.round(300 + d * 1.5 + i * 20) };
+    },
+    'genshin_accounts': function(i) {
+      const ar = 30 + i * 2;
+      const vars = ['10+ 5★','20+ 5★','Все 5★','Полностью прокачанный','С Archon','Топ команда','С Raiden','С Hu Tao'];
+      const v = vars[i % vars.length];
+      return { title: 'Аккаунт Genshin Impact — AR ' + ar + ', ' + v,
+        description: 'Прокачанный аккаунт Genshin Impact. AR ' + ar + ', ' + v + '. Привязки снимаются.',
+        price: Math.round(2500 + ar * 100 + Math.random() * 2000) };
+    },
+    'genshin_boost': function(i) {
+      const bs = ['Прокачка до AR 60','Прокачка персонажа до 90','Фарм артефактов','Закрытие Бездны','Прокачка талантов','Фарм руды','Фарм опыта','Прокачка оружия','Прокачка репутации','Фарм кристаллов','Закрытие событий','Прокачка всех персонажей','Быстрый фарм','Полный буст аккаунта','Прокачка до 100%','Прокачка оружия до 90','Фарм материалов','Фарм примогемов','Фарм моры','Прокачка талантов до макс','Закрытие всех квестов','Быстрая прокачка','Полный фарм','Прокачка до идеала','Мега-буст аккаунта'];
+      const b = bs[i % bs.length]; const vr = Math.floor(i / bs.length);
+      return { title: b + ' — Genshin Impact' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Профессиональная услуга "' + b + '" для Genshin Impact. Опытные игроки.',
+        price: Math.round(500 + i * 150) };
+    },
+    'freefire_diamonds': function(i) {
+      const arr = [100,210,310,520,1000,1080,1500,2000,2200,3000,4000,5000,5500,6000,8000,10000,12000,15000,20000,22000,25000,30000,40000,50000,60000,80000,100000,120000,150000,200000,250000,300000,400000,500000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' алмазов Free Fire' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Пополнение ' + a + ' алмазов на ваш аккаунт Free Fire. Официальный метод.',
+        price: Math.round(a * 0.5 + 50 + Math.random() * 30) };
+    },
+    'freefire_vouchers': function(i) {
+      const arr = [100,200,300,500,1000,1500,2000,3000,5000,10000];
+      const n = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: 'Ваучер Free Fire на ' + n + ' алмазов (серия ' + (vr + 1) + ')',
+        description: 'Ваучер (карта пополнения) Free Fire номиналом ' + n + ' алмазов. Код активации.',
+        price: Math.round(n * 0.6 + 100) };
+    },
+    'freefire_accounts': function(i) {
+      const s = 20 + i * 5;
+      const vars = ['Все персонажи','Топ скины','Полный инвентарь','С Legendary','С Mythic','VIP','Топ аккаунт','С редкими скинами'];
+      const v = vars[i % vars.length];
+      return { title: 'Аккаунт Free Fire — ' + s + '+ скинов, ' + v,
+        description: 'Прокачанный аккаунт Free Fire с ' + s + '+ скинами. ' + v + '.',
+        price: Math.round(1500 + s * 50 + Math.random() * 500) };
+    },
+    'mlbb_diamonds': function(i) {
+      const arr = [50,100,150,200,250,300,400,500,750,1000,1250,1500,2000,2500,3000,4000,5000,6000,7000,8000,10000,12000,15000,20000,25000,30000,40000,50000,60000,80000,100000,150000,200000,250000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' алмазов Mobile Legends' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Пополнение ' + a + ' алмазов на ваш аккаунт Mobile Legends. Быстро, безопасно.',
+        price: Math.round(a * 0.55 + 50 + Math.random() * 30) };
+    },
+    'mlbb_pass': function(i) {
+      const s = 20 + i;
+      return { title: 'Starlight Pass — сезон ' + s,
+        description: 'Starlight Pass сезона ' + s + ' для Mobile Legends. Эксклюзивные награды.',
+        price: Math.round(600 + Math.random() * 300) };
+    },
+    'mlbb_accounts': function(i) {
+      const h = 30 + i * 3;
+      const vars = ['50+ скинов','100+ скинов','Все герои','Топ скины','Legend','Mythic','Эпические скины','Полный аккаунт'];
+      const v = vars[i % vars.length];
+      return { title: 'Аккаунт Mobile Legends — ' + h + '+ героев, ' + v,
+        description: 'Прокачанный аккаунт Mobile Legends. ' + h + '+ героев, ' + v + '.',
+        price: Math.round(1500 + h * 100 + Math.random() * 500) };
+    },
+    'codm_cp': function(i) {
+      const arr = [80,100,200,400,420,500,800,1000,1050,1500,2000,2500,3000,4000,5000,6000,8000,10000,12000,15000,20000,25000,30000,40000,50000,60000,80000,100000,120000,150000,200000,250000,300000,500000];
+      const a = arr[i % arr.length]; const vr = Math.floor(i / arr.length);
+      return { title: a + ' CP очков Call of Duty Mobile' + (vr ? ' (вар. ' + (vr + 1) + ')' : ''),
+        description: 'Пополнение ' + a + ' CP очков на ваш аккаунт Call of Duty: Mobile. Официальный метод.',
+        price: Math.round(a * 0.7 + 50 + Math.random() * 30) };
+    },
+    'codm_battlepass': function(i) {
+      const s = 1 + i;
+      return { title: 'Боевой пропуск — сезон ' + s,
+        description: 'Премиум боевой пропуск сезона ' + s + ' для CoD Mobile. Награды и оружие.',
+        price: Math.round(650 + Math.random() * 300) };
+    },
+    'codm_accounts': function(i) {
+      const lvl = 50 + i * 10;
+      const vars = ['Mythic оружие','Legendary оружие','Все скины','Топ ранг','Полный аккаунт','С персонажами','С эмодзи','Топовый'];
+      const v = vars[i % vars.length];
+      return { title: 'Аккаунт CoD Mobile — ур. ' + lvl + ', ' + v,
+        description: 'Прокачанный аккаунт Call of Duty: Mobile. Уровень ' + lvl + ', ' + v + '.',
+        price: Math.round(2000 + lvl * 50 + Math.random() * 1000) };
+    },
+    'minecraft_license': function(i) {
+      const types = [ { title: 'Java Edition — лицензия', price: 2000 }, { title: 'Bedrock Edition — ключ', price: 1500 }, { title: 'Java + Bedrock Bundle', price: 3000 }, { title: 'Premium аккаунт Microsoft', price: 1800 }, { title: 'Лицензионный ключ (10 шт)', price: 18000 }, { title: 'Minecraft Dungeons — ключ', price: 1200 }, { title: 'Minecraft Legends — ключ', price: 1400 }, { title: 'Java Edition — обновление', price: 1000 } ];
+      const t = types[i % types.length]; const tier = Math.floor(i / types.length);
+      return { title: t.title + (tier > 0 ? ' (вариант ' + (tier + 1) + ')' : ''),
+        description: t.title + '. Официальная лицензия, работаем через проверенных поставщиков.',
+        price: Math.round(t.price + tier * 200) };
+    },
+    'minecraft_donate': function(i) {
+      const servers = ['Hypixel','CubeCraft','Mineplex','FunCraft','Minecraft.Ru','SwipCraft','ReallyWorld','HolyWorld','MineLand','GrandMine'];
+      const ranks = ['VIP','MVP','MVP+','Premium','Legend','Hero','Titan','Elite','Pro','Master'];
+      const s = servers[i % servers.length]; const r = ranks[Math.floor(i / servers.length) % ranks.length];
+      return { title: 'Донат ' + r + ' на сервере ' + s,
+        description: 'Донат-привилегия "' + r + '" на сервере ' + s + '. Активация на ваш никнейм.',
+        price: Math.round(200 + i * 80 + Math.random() * 500) };
+    },
+    'minecraft_accounts': function(i) {
+      const vars = ['Premium','Full access','С Optifine','С модами','С шейдерами','Полностью прокачанный','VIP статус','С ресурспаком'];
+      const v = vars[i % vars.length]; const vr = Math.floor(i / vars.length);
+      return { title: 'Аккаунт Minecraft — ' + v + (vr ? ' (вариант ' + (vr + 1) + ')' : ''),
+        description: 'Прокачанный аккаунт Minecraft. ' + v + '. Все привязки снимаются.',
+        price: Math.round(800 + i * 50 + Math.random() * 500) };
+    }
+  };
+
+  function generateCatalog() {
+    const lots = [];
+    const ts = Date.now();
+    let counter = 0;
+    CATEGORIES.forEach(function(cat) {
+      const targetCount = 65 + Math.floor(Math.random() * 101);
+      const subcats = cat.subcats.filter(function(s) { return s.id !== 'all'; });
+      const added = [];
+      let subIndex = 0;
+      while (added.length < targetCount) {
+        const subcat = subcats[subIndex % subcats.length];
+        const idxInSubcat = Math.floor(added.length / subcats.length);
+        const gen = LOT_GENS[cat.id + '_' + subcat.id];
+        if (!gen) { subIndex++; continue; }
+        const item = gen(idxInSubcat);
+        counter++;
+        added.push({
+          id: 'lot_' + cat.id + '_' + ts + '_' + counter,
+          game: cat.id,
+          subcategory: subcat.id,
+          title: item.title,
+          description: item.description,
+          price: Math.round(item.price),
+          seller: SELLER_NAMES[Math.floor(Math.random() * SELLER_NAMES.length)],
+          rating: Math.round((4.5 + Math.random() * 0.5) * 10) / 10,
+          reviews_count: 0
+        });
+        subIndex++;
+      }
+      lots.push.apply(lots, added);
+    });
+    return lots;
+  }
+
+  // ===== SUPABASE DATA LOADING =====
+  async function loadLots() {
+    if (!sb) throw new Error('Supabase client is not initialized');
+    const { data, error } = await sb.from('lp_lots').select('*');
+    if (error) { console.error('loadLots', error); throw error; }
+    state.lots = data || [];
+  }
+  async function loadOrders() {
+    if (!sb) throw new Error('Supabase client is not initialized');
+    const { data, error } = await sb.from('lp_orders').select('*').order('created_at', { ascending: false });
+    if (error) { console.error('loadOrders', error); throw error; }
+    state.orders = data || [];
+  }
+  async function loadMessages() {
+    if (!sb) throw new Error('Supabase client is not initialized');
+    const { data, error } = await sb.from('lp_messages').select('*').order('created_at', { ascending: true });
+    if (error) { console.error('loadMessages', error); throw error; }
+    state.messages = data || [];
+  }
+  async function loadUsers() {
+    if (!sb) throw new Error('Supabase client is not initialized');
+    const { data, error } = await sb.from('lp_users').select('*');
+    if (error) { console.error('loadUsers', error); throw error; }
+    state.users = data || [];
+  }
+  async function loadSettings() {
+    if (!sb) throw new Error('Supabase client is not initialized');
+    const { data, error } = await sb.from('lp_settings').select('*').eq('id', 1).single();
+    if (error) { console.error('loadSettings', error); throw error; }
+    if (data) state.settings = data;
+  }
+
+  async function loadAllData() {
+    const results = await Promise.allSettled([
+      loadLots(), loadOrders(), loadMessages(), loadUsers(), loadSettings()
+    ]);
+    const failures = results.filter(function(r){ return r.status === 'rejected'; });
+    if (failures.length > 0) {
+      console.error('Ошибки загрузки данных:', failures.map(function(f){ return f.reason; }));
+      throw failures[0].reason || new Error('Load failed');
+    }
+  }
+
+  async function insertLotsBatch(lots) {
+    if (!sb) throw new Error('Supabase client is not initialized');
+    const batchSize = 200;
+    for (let i = 0; i < lots.length; i += batchSize) {
+      const batch = lots.slice(i, i + batchSize);
+      const { error } = await sb.from('lp_lots').insert(batch);
+      if (error) throw error;
+    }
+  }
+
+  async function generateAndInsertLots() {
+    if (!sb) throw new Error('Supabase client is not initialized');
+    showToast('Генерация каталога...', 'success');
+    const lots = generateCatalog();
+    await insertLotsBatch(lots);
+    await loadLots();
+    return lots.length;
+  }
+
+  // ===== SESSION =====
+  function saveSession(username) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ username: username })); } catch(e){} }
+  function loadSessionUsername() { try { const raw = localStorage.getItem(SESSION_KEY); if (!raw) return null; const d = JSON.parse(raw); return d && d.username ? d.username : null; } catch(e){ return null; } }
+  function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch(e){} }
+
+  async function restoreSession() {
+    const un = loadSessionUsername();
+    if (!un || !sb) return;
+    const { data, error } = await sb.from('lp_users').select('*').eq('username', un).single();
+    if (!error && data) state.currentUser = data;
+  }
+
+  function isAdmin() { return !!(state.currentUser && state.currentUser.is_admin); }
+
+  // ===== AUTH =====
+  async function login(username, password) {
+    if (!sb) return { ok: false, error: 'Supabase не инициализирован' };
+    const un = String(username).trim();
+    if (!un || !password) return { ok: false, error: 'Заполните все поля' };
+    const { data, error } = await sb.from('lp_users').select('*').eq('username', un).single();
+    if (error || !data) return { ok: false, error: 'Пользователь не найден' };
+    if (data.password !== password) return { ok: false, error: 'Неверный пароль' };
+    state.currentUser = data;
+    saveSession(data.username);
+    return { ok: true, isAdmin: !!data.is_admin };
+  }
+
+  async function register(username, telegram, password) {
+    if (!sb) return { ok: false, error: 'Supabase не инициализирован' };
+    const un = String(username).trim();
+    const tg = String(telegram).trim();
+    if (!un || !tg || !password) return { ok: false, error: 'Заполните все поля' };
+    if (un.length < 3) return { ok: false, error: 'Никнейм слишком короткий' };
+    if (password.length < 4) return { ok: false, error: 'Пароль слишком короткий' };
+    if (un.toLowerCase() === 'admin') return { ok: false, error: 'Этот никнейм недоступен' };
+    const { data: existing } = await sb.from('lp_users').select('id').eq('username', un).maybeSingle();
+    if (existing) return { ok: false, error: 'Такой никнейм уже занят' };
+    const { data, error } = await sb.from('lp_users').insert({
+      username: un, telegram: tg, password: password, is_admin: false
+    }).select().single();
+    if (error) return { ok: false, error: 'Ошибка регистрации: ' + error.message };
+    state.currentUser = data;
+    saveSession(data.username);
+    await loadUsers();
+    return { ok: true };
+  }
+
+  function logout() { state.currentUser = null; clearSession(); }
+
+  function updateHeaderAuth() {
+    const btn = document.getElementById('authBtn');
+    if (!btn) return;
+    const u = state.currentUser;
+    if (u) {
+      btn.classList.add('header-btn-profile');
+      btn.innerHTML = '<i data-lucide="user"></i><span class="btn-text">' + escapeHtml(u.username) + '</span>';
+    } else {
+      btn.classList.remove('header-btn-profile');
+      btn.innerHTML = '<i data-lucide="log-in"></i><span class="btn-text">Войти</span>';
+    }
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+  }
+
+  function openAuthModal(callback) {
+    state.authCallback = callback || null;
+    state.authMode = 'login';
+    updateAuthModal();
+    openModal('authModal');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+  }
+  function updateAuthModal() {
+    const loginForm = document.getElementById('authLoginForm');
+    const regForm = document.getElementById('authRegisterForm');
+    if (!loginForm || !regForm) return;
+    document.querySelectorAll('.auth-tab').forEach(function(t) {
+      t.classList.toggle('active', t.dataset.authTab === state.authMode);
+    });
+    if (state.authMode === 'login') { loginForm.classList.remove('hidden'); regForm.classList.add('hidden'); }
+    else { loginForm.classList.add('hidden'); regForm.classList.remove('hidden'); }
+  }
+
+  // ===== MODALS =====
+  function openModal(id) { const m = document.getElementById(id); if (!m) return; m.classList.add('open'); document.body.classList.add('modal-open'); }
+  function closeModal(id) {
+    const m = document.getElementById(id);
+    if (!m) return;
+    m.classList.remove('open');
+    if (id === 'authModal') state.authCallback = null;
+    if (!document.querySelector('.modal.open')) document.body.classList.remove('modal-open');
+  }
+  function closeAllModals() {
+    document.querySelectorAll('.modal.open').forEach(function(m){ m.classList.remove('open'); });
+    document.body.classList.remove('modal-open');
+  }
+
+  let toastTimer = null;
+  function showToast(message, type) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.className = 'toast show' + (type ? ' ' + type : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 3000);
+  }
+
+  // ===== RENDERS =====
+  function renderCategories() {
+    const grid = document.getElementById('categoriesGrid');
+    if (!grid) return;
+    const counts = {};
+    state.lots.forEach(function(l){ counts[l.game] = (counts[l.game] || 0) + 1; });
+    grid.innerHTML = CATEGORIES.map(function(cat) {
+      const count = counts[cat.id] || 0;
+      const active = state.selectedGameId === cat.id ? ' active' : '';
+      return '<div class="category-card' + active + '" data-cat="' + escapeHtml(cat.id) + '" style="background-image:' + cat.gradient + ';">' +
+        '<i data-lucide="' + cat.icon + '" class="category-card-icon"></i>' +
+        '<div class="category-card-name">' + escapeHtml(cat.name) + '</div>' +
+        '<div class="category-card-count">' + count + ' ' + plural(count, 'лот', 'лота', 'лотов') + '</div>' +
+      '</div>';
+    }).join('');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+  }
+
+  function renderSubcats() {
+    const bar = document.getElementById('subcatsBar');
+    if (!bar) return;
+    if (!state.selectedGameId) { bar.classList.add('hidden'); return; }
+    const cat = findCategory(state.selectedGameId);
+    if (!cat) { bar.classList.add('hidden'); return; }
+    bar.classList.remove('hidden');
+    bar.innerHTML = cat.subcats.map(function(sub) {
+      const active = state.selectedSubcatId === sub.id ? ' active' : '';
+      return '<button class="subcat-btn' + active + '" data-subcat="' + escapeHtml(sub.id) + '">' + escapeHtml(sub.name) + '</button>';
+    }).join('');
+  }
+
+  function getFilteredLots() {
+    let list = state.lots;
+    if (state.selectedGameId) {
+      list = list.filter(function(l){ return l.game === state.selectedGameId; });
+      if (state.selectedSubcatId !== 'all') list = list.filter(function(l){ return l.subcategory === state.selectedSubcatId; });
+    }
+    if (state.searchQuery) {
+      const q = state.searchQuery.toLowerCase().trim();
+      if (q) list = list.filter(function(l) {
+        return (l.title && l.title.toLowerCase().indexOf(q) !== -1) ||
+               (l.seller && l.seller.toLowerCase().indexOf(q) !== -1) ||
+               (l.description && l.description.toLowerCase().indexOf(q) !== -1);
+      });
+    }
+    return list;
+  }
+
+  function renderProducts() {
+    const grid = document.getElementById('productsGrid');
+    const countEl = document.getElementById('productsCount');
+    const loadMoreWrap = document.getElementById('loadMoreWrap');
+    const loadMoreText = document.getElementById('loadMoreText');
+    if (!grid) return;
+    const lots = getFilteredLots();
+    const total = lots.length;
+    const shown = lots.slice(0, state.shownProducts);
+    if (countEl) countEl.textContent = 'Найдено ' + total + ' ' + plural(total, 'лот', 'лота', 'лотов') + (shown.length < total ? ' (показано ' + shown.length + ')' : '');
+    if (total === 0) {
+      grid.innerHTML = '<div class="empty-state"><i data-lucide="package-open"></i><p>Ничего не найдено</p></div>';
+      if (loadMoreWrap) loadMoreWrap.classList.add('hidden');
+      if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+      return;
+    }
+    grid.innerHTML = shown.map(function(lot) {
+      const cat = findCategory(lot.game);
+      if (!cat) return '';
+      const subcat = findSubcat(lot.game, lot.subcategory);
+      const initial = lot.seller ? lot.seller[0].toUpperCase() : '?';
+      const rating = Number(lot.rating) || 0;
+      return '<div class="product-card" data-lot-id="' + escapeHtml(lot.id) + '">' +
+        '<div class="product-banner" style="background-image:' + cat.gradient + ';">' +
+          '<div class="product-game">' + escapeHtml(cat.name) + '</div>' +
+          '<div class="product-badge"><i data-lucide="shield-check"></i> Гарантия</div>' +
+        '</div>' +
+        '<div class="product-body">' +
+          '<h3 class="product-title">' + escapeHtml(lot.title) + '</h3>' +
+          '<div class="product-seller">' +
+            '<div class="seller-avatar">' + escapeHtml(initial) + '</div>' +
+            '<span class="seller-name" data-seller="' + escapeHtml(lot.seller) + '">' + escapeHtml(lot.seller) + '</span>' +
+            '<span class="seller-rating"><i data-lucide="star"></i> ' + rating.toFixed(1) + '</span>' +
+          '</div>' +
+          '<div class="product-footer">' +
+            '<div class="product-price">' + formatPrice(lot.price) + '</div>' +
+            '<div class="product-subcat">' + escapeHtml(subcat ? subcat.name : '') + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    if (loadMoreWrap) {
+      if (shown.length < total) {
+        loadMoreWrap.classList.remove('hidden');
+        const remaining = total - shown.length;
+        const toShow = Math.min(PAGE_SIZE, remaining);
+        if (loadMoreText) loadMoreText.textContent = 'Показать ещё ' + toShow;
+      } else loadMoreWrap.classList.add('hidden');
+    }
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+  }
+
+  function updateActiveOrdersCount() {
+    const el = document.getElementById('activeOrdersCount');
+    if (!el) return;
+    const user = state.currentUser;
+    let count = 0;
+    if (user) {
+      count = state.orders.filter(function(o) {
+        return (o.status === 'pending' || o.status === 'paid') &&
+          (user.is_admin || o.buyer === user.username || o.seller === user.username);
+      }).length;
+    }
+    el.textContent = count;
+    el.style.display = count > 0 ? 'inline-flex' : 'none';
+  }
+
+  function renderFooterReviews() {
+    const container = document.getElementById('footerReviews');
+    if (!container) return;
+    const reviews = [];
+    SELLER_NAMES.forEach(function(name) {
+      const profile = getSellerProfile(name);
+      profile.reviews.forEach(function(r) { reviews.push(Object.assign({}, r, { seller: name })); });
+    });
+    reviews.sort(function(a, b){ return b.date - a.date; });
+    const recent = reviews.slice(0, 8);
+    container.innerHTML = recent.map(function(r) {
+      const initial = r.author ? r.author[0].toUpperCase() : '?';
+      let stars = '';
+      for (let i = 0; i < r.rating; i++) stars += '<i data-lucide="star"></i>';
+      return '<div class="footer-review-card">' +
+        '<div class="footer-review-head">' +
+          '<div class="footer-review-avatar">' + escapeHtml(initial) + '</div>' +
+          '<div class="footer-review-author">' + escapeHtml(r.author) + '</div>' +
+          '<div class="footer-review-stars">' + stars + '</div>' +
+        '</div>' +
+        '<div class="footer-review-text">' + escapeHtml(r.text) + '</div>' +
+      '</div>';
+    }).join('');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+  }
+
+  function renderAll() {
+    renderCategories();
+    renderSubcats();
+    renderProducts();
+    renderFooterReviews();
+    updateHeaderAuth();
+    updateActiveOrdersCount();
+  }
+
+  // ===== PRODUCT MODAL =====
+  function openProductModal(lot) {
+    if (!lot) return;
+    state.currentLotId = lot.id;
+    const cat = findCategory(lot.game);
+    const banner = document.getElementById('productModalBanner');
+    banner.style.backgroundImage = cat ? cat.gradient : '';
+    document.getElementById('productModalTitle').textContent = lot.title;
+    document.getElementById('productModalGame').textContent = cat ? cat.name : '';
+    const initial = lot.seller ? lot.seller[0].toUpperCase() : '?';
+    document.getElementById('productModalSellerAvatar').textContent = initial;
+    const sellerEl = document.getElementById('productModalSeller');
+    sellerEl.textContent = lot.seller;
+    sellerEl.dataset.seller = lot.seller || '';
+    document.getElementById('productModalRating').textContent = (Number(lot.rating) || 0).toFixed(1);
+    document.getElementById('productModalPrice').textContent = formatPrice(lot.price);
+    document.getElementById('productModalDesc').textContent = lot.description || 'Описание не указано.';
+    const note = document.getElementById('productModalAuthNote');
+    if (state.currentUser) note.classList.add('hidden'); else note.classList.remove('hidden');
+    openModal('productModal');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+  }
+
+  // ===== SELLER MODAL =====
+  function openSellerModal(sellerName) {
+    if (!sellerName) return;
+    const profile = getSellerProfile(sellerName);
+    const initial = profile.name ? profile.name[0].toUpperCase() : '?';
+    document.getElementById('sellerModalAvatar').textContent = initial;
+    document.getElementById('sellerModalName').textContent = profile.name;
+    document.getElementById('sellerModalRating').textContent = profile.rating.toFixed(1);
+    document.getElementById('sellerModalSince').textContent = formatDate(new Date(profile.registered).getTime());
+    document.getElementById('sellerModalSales').textContent = formatNumber(profile.salesCount);
+    document.getElementById('sellerModalReviewsCount').textContent = profile.reviews.length;
+    const sellerLots = state.lots.filter(function(l){ return l.seller === profile.name; });
+    document.getElementById('sellerModalLotsCount').textContent = sellerLots.length;
+    const lotsContainer = document.getElementById('sellerModalLots');
+    if (sellerLots.length === 0) lotsContainer.innerHTML = '<div class="empty-state" style="padding:24px"><p>Нет активных лотов</p></div>';
+    else lotsContainer.innerHTML = sellerLots.slice(0, 8).map(function(lot) {
+      const cat = findCategory(lot.game);
+      return '<div class="deal-item" data-lot-id="' + escapeHtml(lot.id) + '">' +
+        '<div class="deal-title">' + escapeHtml(lot.title) + '</div>' +
+        '<div class="deal-meta"><span>' + escapeHtml(cat ? cat.name : '') + '</span><span class="deal-price">' + formatPrice(lot.price) + '</span></div>' +
+      '</div>';
+    }).join('');
+    const reviewsContainer = document.getElementById('sellerModalReviews');
+    reviewsContainer.innerHTML = profile.reviews.map(function(r) {
+      let stars = '';
+      for (let i = 0; i < r.rating; i++) stars += '<i data-lucide="star"></i>';
+      return '<div class="seller-review">' +
+        '<div class="seller-review-head"><span class="seller-review-author">' + escapeHtml(r.author) + '</span><span class="seller-review-stars">' + stars + '</span></div>' +
+        '<div class="seller-review-date">' + formatDate(r.date) + '</div>' +
+        '<div class="seller-review-text">' + escapeHtml(r.text) + '</div>' +
+      '</div>';
+    }).join('');
+    openModal('sellerModal');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+  }
+
+  // ===== PAYMENT MODAL =====
+  function openPaymentModal() {
+    const lot = findLot(state.currentLotId);
+    if (!lot) return;
+    document.getElementById('reqCard').textContent = state.settings.card_number || '—';
+    document.getElementById('reqBank').textContent = state.settings.bank_info || '—';
+    document.getElementById('reqAmount').textContent = formatPrice(lot.price);
+    document.getElementById('reqComment').textContent = state.settings.note || '—';
+    closeModal('productModal');
+    openModal('paymentModal');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+  }
+
+  // ===== ORDER CREATION =====
+  async function createOrder(lot, user) {
+    if (!sb) { showToast('Supabase не инициализирован', 'error'); return null; }
+    const fullId = 'ord_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const shortCode = fullId.slice(-6).toUpperCase();
+    const { data, error } = await sb.from('lp_orders').insert({
+      id: fullId,
+      order_code: shortCode,
+      lot_id: lot.id,
+      title: lot.title,
+      game: lot.game,
+      price: lot.price,
+      seller: lot.seller,
+      buyer: user.username,
+      status: 'pending'
+    }).select().single();
+    if (error) { console.error(error); showToast('Ошибка создания заказа', 'error'); return null; }
+    try {
+      await sb.from('lp_messages').insert({
+        order_id: fullId,
+        sender_role: 'system',
+        sender_name: 'Система',
+        text: 'Заказ создан. Ожидает проверки оплаты администратором LootPay.'
+      });
+    } catch (e) { console.error('system message insert failed:', e); }
+    try { await loadOrders(); } catch(e) { console.error(e); }
+    try { await loadMessages(); } catch(e) { console.error(e); }
+    return data;
+  }
+
+  // ===== CHAT =====
+  function getOrderMessages(orderId) {
+    return state.messages.filter(function(m){ return m.order_id === orderId; });
+  }
+
+  function getMyChatRole(order) {
+    const user = state.currentUser;
+    if (!user) return null;
+    if (user.is_admin) return 'admin';
+    if (user.username === order.buyer) return 'buyer';
+    if (user.username === order.seller) return 'seller';
+    return 'buyer';
+  }
+
+  async function openChatModal(orderId) {
+    const order = findOrder(orderId);
+    if (!order) return;
+    state.currentOrderId = orderId;
+    renderChat(order);
+    openModal('chatModal');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) { console.error(e); } }
+    // Фоновое обновление статуса/сообщений из БД
+    try {
+      await loadOrders();
+      await loadMessages();
+      const fresh = findOrder(orderId);
+      if (fresh && state.currentOrderId === orderId) renderChat(fresh);
+      updateActiveOrdersCount();
+    } catch (e) {
+      console.error('Chat refresh failed:', e);
+    }
+  }
+
+  function renderChat(order) {
+    if (!order) return;
+    document.getElementById('chatOrderId').textContent = 'Сделка #' + (order.order_code || order.id.slice(-6).toUpperCase());
+    document.getElementById('chatOrderTitle').textContent = order.title + ' • ' + formatPrice(order.price);
+    const statusInfo = STATUS_INFO[order.status] || STATUS_INFO.pending;
+    const badge = document.getElementById('chatStatusBadge');
+    badge.textContent = statusInfo.label;
+    badge.className = 'chat-status-badge ' + statusInfo.cls;
+    renderChatMessages(order);
+    const input = document.getElementById('chatInput');
+    const sendBtn = document.getElementById('chatSendBtn');
+    const isFinal = order.status === 'completed' || order.status === 'cancelled';
+    input.disabled = isFinal;
+    sendBtn.disabled = isFinal;
+    input.placeholder = isFinal ? 'Сделка закрыта' : 'Написать сообщение...';
+  }
+
+  function renderChatMessages(order) {
+    const container = document.getElementById('chatMessages');
+    if (!container) return;
+    const roleLabels = { buyer: 'Покупатель', seller: 'Продавец', admin: 'Администратор (Гарант)' };
+    const msgs = getOrderMessages(order.id);
+    container.innerHTML = msgs.map(function(m) {
+      if (m.sender_role === 'system') {
+        return '<div class="msg system">' + escapeHtml(m.text) + '</div>';
+      }
+      const label = roleLabels[m.sender_role] || m.sender_role;
+      const uname = m.sender_name ? ' • ' + m.sender_name : '';
+      return '<div class="msg ' + escapeHtml(m.sender_role) + '">' +
+        '<div class="msg-role">' + escapeHtml(label + uname) + ' • ' + formatTime(m.created_at) + '</div>' +
+        '<div class="msg-text">' + escapeHtml(m.text) + '</div>' +
+      '</div>';
+    }).join('');
+    container.scrollTop = container.scrollHeight;
+  }
+
+  async function sendChatMessage() {
+    if (!sb) return;
+    const input = document.getElementById('chatInput');
+    const text = (input.value || '').trim();
+    if (!text) return;
+    const order = findOrder(state.currentOrderId);
+    if (!order) return;
+    if (order.status === 'completed' || order.status === 'cancelled') return;
+    const user = state.currentUser;
+    if (!user) return;
+    const role = getMyChatRole(order);
+    const { error } = await sb.from('lp_messages').insert({
+      order_id: order.id,
+      sender_role: role,
+      sender_name: user.username,
+      text: text
+    });
+    if (error) { console.error(error); showToast('Ошибка отправки', 'error'); return; }
+    input.value = '';
+    await loadMessages();
+    renderChatMessages(order);
+  }
+
+  // ===== DEALS =====
+  function renderDeals() {
+    const container = document.getElementById('dealsList');
+    if (!container) return;
+    const user = state.currentUser;
+    if (!user) { container.innerHTML = '<div class="empty-state"><i data-lucide="shopping-bag"></i><p>Войдите в аккаунт</p></div>'; if (window.lucide) { try { lucide.createIcons(); } catch(e) {} } return; }
+    let orders = state.orders;
+    if (!user.is_admin) {
+      orders = state.orders.filter(function(o){ return o.buyer === user.username || o.seller === user.username; });
+    }
+    if (orders.length === 0) {
+      container.innerHTML = '<div class="empty-state"><i data-lucide="shopping-bag"></i><p>У вас пока нет сделок</p></div>';
+      if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+      return;
+    }
+    container.innerHTML = orders.map(function(order) {
+      const statusInfo = STATUS_INFO[order.status] || STATUS_INFO.pending;
+      return '<div class="deal-item" data-order-id="' + escapeHtml(order.id) + '">' +
+        '<div class="deal-header">' +
+          '<span class="deal-id">#' + escapeHtml(order.order_code || order.id.slice(-6).toUpperCase()) + '</span>' +
+          '<span class="status-badge ' + statusInfo.cls + '">' + escapeHtml(statusInfo.label) + '</span>' +
+        '</div>' +
+        '<div class="deal-title">' + escapeHtml(order.title) + '</div>' +
+        '<div class="deal-meta">' +
+          '<span>' + formatDateTime(order.created_at) + '</span>' +
+          '<span class="deal-price">' + formatPrice(order.price) + '</span>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+  }
+
+  function renderMyLots() {
+    const container = document.getElementById('myLotsList');
+    if (!container) return;
+    const user = state.currentUser;
+    if (!user) return;
+    const myLots = state.lots.filter(function(l){ return l.seller === user.username; });
+    if (myLots.length === 0) {
+      container.innerHTML = '<div class="empty-state"><i data-lucide="package"></i><p>Вы ещё не выставили ни одного лота</p></div>';
+      if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+      return;
+    }
+    container.innerHTML = myLots.map(function(lot) {
+      const cat = findCategory(lot.game);
+      return '<div class="deal-item" data-lot-id="' + escapeHtml(lot.id) + '">' +
+        '<div class="deal-header">' +
+          '<span class="deal-id">' + escapeHtml(cat ? cat.name : '') + '</span>' +
+          '<button class="btn btn-red btn-sm" data-delete-own-lot="' + escapeHtml(lot.id) + '">Удалить</button>' +
+        '</div>' +
+        '<div class="deal-title">' + escapeHtml(lot.title) + '</div>' +
+        '<div class="deal-meta"><span>' + escapeHtml(lot.seller) + '</span><span class="deal-price">' + formatPrice(lot.price) + '</span></div>' +
+      '</div>';
+    }).join('');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+  }
+
+  // ===== SELL =====
+  function openSellModal() {
+    if (!state.currentUser) { openAuthModal(function(){ openSellModal(); }); return; }
+    const gameSelect = document.getElementById('sellGame');
+    gameSelect.innerHTML = CATEGORIES.map(function(c){ return '<option value="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</option>'; }).join('');
+    updateSellSubcats();
+    document.getElementById('sellTitle').value = '';
+    document.getElementById('sellDesc').value = '';
+    document.getElementById('sellPrice').value = '';
+    openModal('sellModal');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+  }
+  function updateSellSubcats() {
+    const gameId = document.getElementById('sellGame').value;
+    const cat = findCategory(gameId);
+    if (!cat) return;
+    const subSelect = document.getElementById('sellSubcat');
+    subSelect.innerHTML = cat.subcats.filter(function(s){ return s.id !== 'all'; }).map(function(s){ return '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(s.name) + '</option>'; }).join('');
+  }
+
+  async function submitSellForm() {
+    if (!sb) { showToast('Supabase не инициализирован', 'error'); return; }
+    const user = state.currentUser;
+    if (!user) { showToast('Войдите в аккаунт', 'error'); return; }
+    const gameId = document.getElementById('sellGame').value;
+    const subcatId = document.getElementById('sellSubcat').value;
+    const title = document.getElementById('sellTitle').value.trim();
+    const description = document.getElementById('sellDesc').value.trim();
+    const price = parseInt(document.getElementById('sellPrice').value, 10);
+    if (!title) { showToast('Введите название', 'error'); return; }
+    if (!description) { showToast('Введите описание', 'error'); return; }
+    if (!price || price <= 0) { showToast('Введите цену', 'error'); return; }
+    const lot = {
+      id: 'lot_user_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      game: gameId,
+      subcategory: subcatId || 'all',
+      title: title,
+      description: description,
+      price: price,
+      seller: user.username,
+      rating: 5.0,
+      reviews_count: 0
+    };
+    const { error } = await sb.from('lp_lots').insert(lot);
+    if (error) { console.error(error); showToast('Ошибка публикации', 'error'); return; }
+    closeModal('sellModal');
+    showToast('Лот опубликован!', 'success');
+    try { await loadLots(); } catch(e) { console.error(e); }
+    renderAll();
+  }
+
+  // ===== ADMIN PANEL =====
+  function renderAdmin() {
+    if (!isAdmin()) return;
+    const tabs = document.querySelectorAll('.admin-tab');
+    tabs.forEach(function(t){ t.classList.toggle('active', t.dataset.tab === state.adminTab); });
+    const content = document.getElementById('adminContent');
+    if (!content) return;
+    if (state.adminTab === 'orders') renderAdminOrders(content);
+    else if (state.adminTab === 'lots') renderAdminLots(content);
+    else if (state.adminTab === 'requisites') renderAdminRequisites(content);
+  }
+
+  function findBuyerTelegram(username) {
+    const u = state.users.find(function(x){ return x.username === username; });
+    return u ? u.telegram : '—';
+  }
+
+  function renderAdminOrders(container) {
+    if (state.orders.length === 0) {
+      container.innerHTML = '<div class="empty-state"><i data-lucide="shopping-bag"></i><p>Заказов пока нет</p></div>';
+      if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+      return;
+    }
+    container.innerHTML = state.orders.map(function(o) {
+      const statusInfo = STATUS_INFO[o.status] || STATUS_INFO.pending;
+      const tg = findBuyerTelegram(o.buyer);
+      const actions = [];
+      if (o.status === 'pending') {
+        actions.push('<button class="btn btn-green btn-sm" data-admin-action="paid" data-order-id="' + escapeHtml(o.id) + '"><i data-lucide="check-circle-2"></i> Подтвердить оплату</button>');
+        actions.push('<button class="btn btn-red btn-sm" data-admin-action="cancelled" data-order-id="' + escapeHtml(o.id) + '"><i data-lucide="x"></i> Отменить</button>');
+      } else if (o.status === 'paid') {
+        actions.push('<button class="btn btn-green btn-sm" data-admin-action="completed" data-order-id="' + escapeHtml(o.id) + '"><i data-lucide="check"></i> Завершить сделку</button>');
+        actions.push('<button class="btn btn-red btn-sm" data-admin-action="cancelled" data-order-id="' + escapeHtml(o.id) + '"><i data-lucide="x"></i> Отменить</button>');
+      }
+      actions.push('<button class="btn btn-ghost btn-sm" data-admin-open-chat="' + escapeHtml(o.id) + '"><i data-lucide="message-circle"></i> Чат</button>');
+      return '<div class="admin-order-card">' +
+        '<div class="admin-order-header">' +
+          '<div class="admin-order-info">' +
+            '<div class="admin-order-id">#' + escapeHtml(o.order_code || o.id.slice(-6).toUpperCase()) + ' • ' + formatDateTime(o.created_at) + '</div>' +
+            '<div class="admin-order-title">' + escapeHtml(o.title) + '</div>' +
+            '<div class="admin-order-contact">Покупатель: <strong>' + escapeHtml(o.buyer) + '</strong> • TG: <strong>' + escapeHtml(tg) + '</strong></div>' +
+            '<div class="admin-order-contact">Продавец: <strong>' + escapeHtml(o.seller) + '</strong> • Сумма: <strong>' + formatPrice(o.price) + '</strong></div>' +
+          '</div>' +
+          '<span class="status-badge ' + statusInfo.cls + '">' + escapeHtml(statusInfo.label) + '</span>' +
+        '</div>' +
+        '<div class="admin-order-actions">' + actions.join('') + '</div>' +
+      '</div>';
+    }).join('');
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+  }
+
+  function renderAdminLots(container) {
+    const totalLots = state.lots.length;
+    const counts = {};
+    CATEGORIES.forEach(function(c){ counts[c.id] = 0; });
+    state.lots.forEach(function(l){ if (counts[l.game] !== undefined) counts[l.game]++; });
+    const statsHtml = CATEGORIES.map(function(c) {
+      return '<div class="deal-item" style="cursor:default"><div class="deal-header"><span class="deal-id">' + escapeHtml(c.name) + '</span><span class="status-badge status-completed">' + counts[c.id] + ' лотов</span></div></div>';
+    }).join('');
+    container.innerHTML =
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">' +
+        '<button class="btn btn-primary" id="regenCatalogBtn"><i data-lucide="refresh-cw"></i> Перегенерировать каталог</button>' +
+      '</div>' +
+      '<div style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Всего лотов в базе: <strong style="color:var(--text)">' + totalLots + '</strong></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">' + statsHtml + '</div>';
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+    const regenBtn = document.getElementById('regenCatalogBtn');
+    if (regenBtn) regenBtn.addEventListener('click', regenerateCatalog);
+  }
+
+  function renderAdminRequisites(container) {
+    const s = state.settings;
+    container.innerHTML =
+      '<div class="form-group"><label>Номер карты / СБП</label><input type="text" id="admCard" value="' + escapeHtml(s.card_number || '') + '"></div>' +
+      '<div class="form-group"><label>Банк</label><input type="text" id="admBank" value="' + escapeHtml(s.bank_info || '') + '"></div>' +
+      '<div class="form-group"><label>Комментарий к оплате</label><textarea id="admNote">' + escapeHtml(s.note || '') + '</textarea></div>' +
+      '<button class="btn btn-primary" id="admSaveReqs"><i data-lucide="save"></i> Сохранить реквизиты</button>';
+    if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+    const saveBtn = document.getElementById('admSaveReqs');
+    if (saveBtn) saveBtn.addEventListener('click', async function() {
+      if (!sb) { showToast('Supabase не инициализирован', 'error'); return; }
+      const card = document.getElementById('admCard').value.trim();
+      const bank = document.getElementById('admBank').value.trim();
+      const note = document.getElementById('admNote').value.trim();
+      const { error } = await sb.from('lp_settings').upsert({ id: 1, card_number: card, bank_info: bank, note: note });
+      if (error) { console.error(error); showToast('Ошибка сохранения', 'error'); return; }
+      state.settings.card_number = card;
+      state.settings.bank_info = bank;
+      state.settings.note = note;
+      showToast('Реквизиты сохранены', 'success');
+    });
+  }
+
+  // ===== ADMIN ACTIONS =====
+  async function adminUpdateOrder(orderId, newStatus) {
+    if (!sb || !isAdmin()) return;
+    const order = findOrder(orderId);
+    if (!order) return;
+    const { error } = await sb.from('lp_orders').update({ status: newStatus }).eq('id', orderId);
+    if (error) { console.error(error); showToast('Ошибка обновления заказа', 'error'); return; }
+    const sysMsg = STATUS_MESSAGES[newStatus];
+    if (sysMsg) {
+      try {
+        await sb.from('lp_messages').insert({
+          order_id: orderId,
+          sender_role: 'system',
+          sender_name: 'Система',
+          text: sysMsg
+        });
+      } catch (e) { console.error('system msg insert failed:', e); }
+    }
+    try { await loadOrders(); } catch(e) { console.error(e); }
+    try { await loadMessages(); } catch(e) { console.error(e); }
+    showToast('Статус заказа обновлён', 'success');
+    renderAdmin();
+    updateActiveOrdersCount();
+    if (state.currentOrderId === orderId) {
+      const fresh = findOrder(orderId);
+      if (fresh) renderChat(fresh);
+    }
+    if (document.getElementById('dealsModal') && document.getElementById('dealsModal').classList.contains('open')) {
+      renderDeals();
+    }
+  }
+
+  async function regenerateCatalog() {
+    if (!sb || !isAdmin()) return;
+    if (!confirm('Перегенерировать каталог? Автоматически сгенерированные лоты будут удалены. Пользовательские лоты сохранятся.')) return;
+    try {
+      showToast('Генерация каталога...', 'success');
+      // Удаляем только авто-сгенерированные лоты (id начинается с "lot_" и не "lot_user_")
+      // Supabase JS: .not('id','like','lot_user_%') удалит все, что не пользовательские
+      const { error: delErr } = await sb.from('lp_lots').delete().not('id', 'like', 'lot_user_%');
+      if (delErr) console.error('delete auto lots failed:', delErr);
+      await generateAndInsertLots();
+      renderAll();
+      renderAdmin();
+    } catch (e) {
+      console.error('regenerateCatalog failed:', e);
+      showToast('Ошибка генерации каталога', 'error');
+    }
+  }
+
+  // ===== EVENT BINDINGS =====
+  function bindEvents() {
+    // Header
+    const logoBtn = document.getElementById('logoBtn');
+    if (logoBtn) logoBtn.addEventListener('click', function() {
+      state.selectedGameId = null;
+      state.selectedSubcatId = 'all';
+      state.searchQuery = '';
+      const si = document.getElementById('searchInput');
+      if (si) si.value = '';
+      state.shownProducts = PAGE_SIZE;
+      closeAllModals();
+      renderCategories();
+      renderSubcats();
+      renderProducts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const dealsBtn = document.getElementById('dealsBtn');
+    if (dealsBtn) dealsBtn.addEventListener('click', function() {
+      if (!state.currentUser) { openAuthModal(); return; }
+      renderDeals();
+      openModal('dealsModal');
+    });
+
+    const sellBtn = document.getElementById('sellBtn');
+    if (sellBtn) sellBtn.addEventListener('click', openSellModal);
+
+    const authBtn = document.getElementById('authBtn');
+    if (authBtn) authBtn.addEventListener('click', function() {
+      if (state.currentUser) {
+        document.getElementById('profileName').textContent = state.currentUser.username;
+        document.getElementById('profileTelegram').textContent = state.currentUser.telegram || '—';
+        document.getElementById('profileAdminBtn').classList.toggle('hidden', !state.currentUser.is_admin);
+        openModal('profileModal');
+        if (window.lucide) { try { lucide.createIcons(); } catch(e) {} }
+      } else {
+        openAuthModal();
+      }
+    });
+
+    // Search
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) searchInput.addEventListener('input', function(e) {
+      state.searchQuery = e.target.value || '';
+      state.shownProducts = PAGE_SIZE;
+      renderProducts();
+    });
+
+    // Categories
+    const showAllBtn = document.getElementById('showAllCategoriesBtn');
+    if (showAllBtn) showAllBtn.addEventListener('click', function() {
+      state.selectedGameId = null;
+      state.selectedSubcatId = 'all';
+      state.shownProducts = PAGE_SIZE;
+      renderCategories();
+      renderSubcats();
+      renderProducts();
+    });
+
+    const categoriesGrid = document.getElementById('categoriesGrid');
+    if (categoriesGrid) categoriesGrid.addEventListener('click', function(e) {
+      const card = e.target.closest('.category-card');
+      if (!card) return;
+      const catId = card.dataset.cat;
+      state.selectedGameId = (state.selectedGameId === catId) ? null : catId;
+      state.selectedSubcatId = 'all';
+      state.shownProducts = PAGE_SIZE;
+      renderCategories();
+      renderSubcats();
+      renderProducts();
+    });
+
+    // Subcats
+    const subcatsBar = document.getElementById('subcatsBar');
+    if (subcatsBar) subcatsBar.addEventListener('click', function(e) {
+      const btn = e.target.closest('.subcat-btn');
+      if (!btn) return;
+      state.selectedSubcatId = btn.dataset.subcat;
+      state.shownProducts = PAGE_SIZE;
+      renderSubcats();
+      renderProducts();
+    });
+
+    // Products grid
+    const productsGrid = document.getElementById('productsGrid');
+    if (productsGrid) productsGrid.addEventListener('click', function(e) {
+      const sellerEl = e.target.closest('[data-seller]');
+      if (sellerEl) {
+        e.stopPropagation();
+        openSellerModal(sellerEl.dataset.seller);
+        return;
+      }
+      const card = e.target.closest('.product-card');
+      if (card) {
+        const lot = findLot(card.dataset.lotId);
+        if (lot) openProductModal(lot);
+      }
+    });
+
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    if (loadMoreBtn) loadMoreBtn.addEventListener('click', function() {
+      state.shownProducts += PAGE_SIZE;
+      renderProducts();
+    });
+
+    // Product modal -> buy now
+    const buyNowBtn = document.getElementById('buyNowBtn');
+    if (buyNowBtn) buyNowBtn.addEventListener('click', function() {
+      if (!state.currentUser) {
+        openAuthModal(function() { openPaymentModal(); });
+        return;
+      }
+      openPaymentModal();
+    });
+
+    // Product modal -> seller link
+    const pmseller = document.getElementById('productModalSeller');
+    if (pmseller) pmseller.addEventListener('click', function() {
+      const name = pmseller.dataset.seller;
+      if (name) {
+        closeModal('productModal');
+        openSellerModal(name);
+      }
+    });
+
+    // Payment modal -> confirm
+    const confirmPaidBtn = document.getElementById('confirmPaidBtn');
+    if (confirmPaidBtn) confirmPaidBtn.addEventListener('click', async function() {
+      const btn = confirmPaidBtn;
+      if (btn.disabled) return;
+      const lot = findLot(state.currentLotId);
+      const user = state.currentUser;
+      if (!lot || !user) return;
+      btn.disabled = true;
+      try {
+        const order = await createOrder(lot, user);
+        if (!order) { btn.disabled = false; return; }
+        closeModal('paymentModal');
+        showToast('Заказ отправлен на проверку', 'success');
+        updateActiveOrdersCount();
+        await openChatModal(order.id);
+      } catch (e) {
+        console.error(e);
+        showToast('Ошибка создания заказа', 'error');
+      }
+      btn.disabled = false;
+    });
+
+    // Chat
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    if (chatSendBtn) chatSendBtn.addEventListener('click', sendChatMessage);
+    const chatInput = document.getElementById('chatInput');
+    if (chatInput) chatInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') { e.preventDefault(); sendChatMessage(); }
+    });
+
+    // Deals list
+    const dealsList = document.getElementById('dealsList');
+    if (dealsList) dealsList.addEventListener('click', function(e) {
+      const item = e.target.closest('[data-order-id]');
+      if (item) openChatModal(item.dataset.orderId);
+    });
+
+    // My lots list
+    const myLotsList = document.getElementById('myLotsList');
+    if (myLotsList) myLotsList.addEventListener('click', async function(e) {
+      const delBtn = e.target.closest('[data-delete-own-lot]');
+      if (delBtn) {
+        e.stopPropagation();
+        if (!sb) return;
+        if (!confirm('Удалить лот?')) return;
+        const lotId = delBtn.dataset.deleteOwnLot;
+        const { error } = await sb.from('lp_lots').delete().eq('id', lotId);
+        if (error) { console.error(error); showToast('Ошибка удаления', 'error'); return; }
+        try { await loadLots(); } catch(err) { console.error(err); }
+        renderMyLots();
+        renderProducts();
+        renderCategories();
+        showToast('Лот удалён', 'success');
+        return;
+      }
+      const item = e.target.closest('[data-lot-id]');
+      if (item) {
+        const lot = findLot(item.dataset.lotId);
+        if (lot) {
+          closeModal('myLotsModal');
+          openProductModal(lot);
+        }
+      }
+    });
+
+    // Sell modal
+    const sellGame = document.getElementById('sellGame');
+    if (sellGame) sellGame.addEventListener('change', updateSellSubcats);
+    const sellSubmitBtn = document.getElementById('sellSubmitBtn');
+    if (sellSubmitBtn) sellSubmitBtn.addEventListener('click', submitSellForm);
+
+    // Seller modal lots
+    const sellerModalLots = document.getElementById('sellerModalLots');
+    if (sellerModalLots) sellerModalLots.addEventListener('click', function(e) {
+      const item = e.target.closest('[data-lot-id]');
+      if (item) {
+        const lot = findLot(item.dataset.lotId);
+        if (lot) {
+          closeModal('sellerModal');
+          openProductModal(lot);
+        }
+      }
+    });
+
+    // Auth tabs
+    document.querySelectorAll('.auth-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        state.authMode = tab.dataset.authTab;
+        updateAuthModal();
+      });
+    });
+
+    // Login
+    const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+    if (loginSubmitBtn) loginSubmitBtn.addEventListener('click', async function() {
+      const un = document.getElementById('loginNickname').value;
+      const pw = document.getElementById('loginPassword').value;
+      const res = await login(un, pw);
+      if (!res.ok) { showToast(res.error, 'error'); return; }
+      closeModal('authModal');
+      showToast('Вы вошли как ' + state.currentUser.username, 'success');
+      updateHeaderAuth();
+      updateActiveOrdersCount();
+      const cb = state.authCallback;
+      state.authCallback = null;
+      if (cb) cb();
+    });
+
+    // Register
+    const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+    if (registerSubmitBtn) registerSubmitBtn.addEventListener('click', async function() {
+      const un = document.getElementById('regNickname').value;
+      const tg = document.getElementById('regTelegram').value;
+      const pw = document.getElementById('regPassword').value;
+      const pw2 = document.getElementById('regPassword2').value;
+      if (pw !== pw2) { showToast('Пароли не совпадают', 'error'); return; }
+      const res = await register(un, tg, pw);
+      if (!res.ok) { showToast(res.error, 'error'); return; }
+      closeModal('authModal');
+      showToast('Регистрация успешна!', 'success');
+      updateHeaderAuth();
+      updateActiveOrdersCount();
+      const cb = state.authCallback;
+      state.authCallback = null;
+      if (cb) cb();
+    });
+
+    // Profile buttons
+    const profileDealsBtn = document.getElementById('profileDealsBtn');
+    if (profileDealsBtn) profileDealsBtn.addEventListener('click', function() {
+      closeModal('profileModal');
+      if (!state.currentUser) { openAuthModal(); return; }
+      renderDeals();
+      openModal('dealsModal');
+    });
+    const profileMyLotsBtn = document.getElementById('profileMyLotsBtn');
+    if (profileMyLotsBtn) profileMyLotsBtn.addEventListener('click', function() {
+      closeModal('profileModal');
+      if (!state.currentUser) { openAuthModal(); return; }
+      renderMyLots();
+      openModal('myLotsModal');
+    });
+    const profileAdminBtn = document.getElementById('profileAdminBtn');
+    if (profileAdminBtn) profileAdminBtn.addEventListener('click', function() {
+      closeModal('profileModal');
+      if (!isAdmin()) return;
+      state.adminTab = 'orders';
+      openModal('adminModal');
+      renderAdmin();
+    });
+    const profileLogoutBtn = document.getElementById('profileLogoutBtn');
+    if (profileLogoutBtn) profileLogoutBtn.addEventListener('click', function() {
+      logout();
+      closeModal('profileModal');
+      updateHeaderAuth();
+      updateActiveOrdersCount();
+      showToast('Вы вышли из аккаунта', 'success');
+    });
+
+    // Admin tabs
+    const adminTabs = document.getElementById('adminTabs');
+    if (adminTabs) adminTabs.addEventListener('click', function(e) {
+      const tab = e.target.closest('.admin-tab');
+      if (!tab) return;
+      state.adminTab = tab.dataset.tab;
+      renderAdmin();
+    });
+
+    // Admin content actions (delegation)
+    const adminContent = document.getElementById('adminContent');
+    if (adminContent) adminContent.addEventListener('click', function(e) {
+      const actionBtn = e.target.closest('[data-admin-action]');
+      if (actionBtn) {
+        e.stopPropagation();
+        adminUpdateOrder(actionBtn.dataset.orderId, actionBtn.dataset.adminAction);
+        return;
+      }
+      const chatBtn = e.target.closest('[data-admin-open-chat]');
+      if (chatBtn) {
+        e.stopPropagation();
+        closeModal('adminModal');
+        openChatModal(chatBtn.dataset.adminOpenChat);
+      }
+    });
+
+    // Modal close buttons (data-close)
+    document.querySelectorAll('[data-close]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        closeModal(btn.dataset.close);
+      });
+    });
+
+    // Backdrop click
+    document.querySelectorAll('.modal').forEach(function(m) {
+      m.addEventListener('click', function(e) {
+        if (e.target === m) closeModal(m.id);
+      });
+    });
+  }
+
+  // ===== INIT =====
+  async function init() {
+    // --- 1. Синхронная часть: рисуем UI до любых await ---
+    try { if (window.lucide) lucide.createIcons(); } catch (e) { console.error('lucide init failed:', e); }
+    try { renderCategories(); } catch (e) { console.error('renderCategories failed:', e); }
+    try { renderSubcats(); } catch (e) { console.error('renderSubcats failed:', e); }
+    try { renderFooterReviews(); } catch (e) { console.error('renderFooterReviews failed:', e); }
+    try { updateHeaderAuth(); } catch (e) { console.error('updateHeaderAuth failed:', e); }
+
+    // --- 2. Асинхронная часть: загружаем данные из Supabase ---
+    try {
+      await loadAllData();
+      await restoreSession();
+      updateHeaderAuth();
+      updateActiveOrdersCount();
+
+      // Если каталог пуст — генерируем (в try/catch, чтобы не повесить UI)
+      if (state.lots.length === 0 && sb) {
+        try {
+          await generateAndInsertLots();
+        } catch (e) {
+          console.error('Автогенерация каталога не удалась:', e);
+        }
+      }
+
+      state.dataReady = true;
+      renderAll();
+    } catch (e) {
+      console.error('Ошибка загрузки данных из Supabase:', e);
+      showToast('Не удалось загрузить данные. Проверьте соединение и обновите страницу.', 'error');
+      // Всё равно пробуем отрисовать то, что есть (категории уже нарисованы ранее)
+      try { renderAll(); } catch (e2) { console.error(e2); }
+    }
+  }
+
+  // ===== BOOTSTRAP =====
+  bindEvents();
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>
